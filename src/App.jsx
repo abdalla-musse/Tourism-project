@@ -13,6 +13,7 @@ import SessionTimeout from "./components/SessionTimeout";
 
 import Home            from "./pages/Home";
 import PackageList     from "./pages/PackageList";
+import Destinations    from "./pages/Destinations";
 import PackageDetails  from "./pages/PackageDetails";
 import Login           from "./pages/Login";
 import Register        from "./pages/Register";
@@ -56,6 +57,7 @@ export default function App() {
           <Routes>
             <Route path="/"               element={<Home />} />
             <Route path="/packages"       element={<PackageList />} />
+            <Route path="/destinations"   element={<Destinations />} />
             <Route path="/packages/:id"   element={<PackageDetails />} />
             <Route path="/login"          element={<Login />} />
             <Route path="/register"       element={<Register />} />

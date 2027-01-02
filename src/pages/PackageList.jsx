@@ -1,217 +1,39 @@
-import { useState, useMemo } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import {useMemo,useState,useEffect} from 'react';
+import {Link,useSearchParams} from 'react-router-dom';
+import {ArrowRightIcon,MagnifyingGlassIcon,MapPinIcon,AdjustmentsHorizontalIcon,TicketIcon,ArrowPathIcon} from '@heroicons/react/24/outline';
 import useCatalog from '../hooks/useCatalog';
-import { filterCatalog, priceLabel } from '../lib/catalog';
+import {filterCatalog,priceLabel} from '../lib/catalog';
 import {parseHomeSearch,matchHomeTheme} from '../lib/home-search';
-import CatalogNotice from '../components/CatalogNotice';
 import PackagePhoto from '../components/PackagePhoto';
-import { PageLoader } from '../components/Spinner';
-import Navbar from '../components/Navbar';
-import Footer from '../components/Footer';
+import {TravelPage,PageHero} from '../components/TravelShell';
 
-export default function PackageList() {
-  const {status,data,retry} = useCatalog();
-  const packages = data || [];
-  const [params,setParams]=useSearchParams();
-  const trip=parseHomeSearch(params);
-  const [search, setSearch]     = useState(trip.q);
-  const [sortBy, setSortBy]     = useState('default');
-  const [minPrice, setMinPrice] = useState('');
-  const [maxPrice, setMaxPrice] = useState('');
-  const [typeFilter, setTypeFilter] = useState('All');
-
-  const displayed = useMemo(() => filterCatalog(packages.filter(p=>matchHomeTheme(p,trip.theme)),{search,sortBy,minPrice,maxPrice,typeFilter}), [packages,search,sortBy,minPrice,maxPrice,typeFilter,trip.theme]);
-  const invalidRange = minPrice !== '' && maxPrice !== '' && Number(minPrice) > Number(maxPrice);
-
-  const types = useMemo(() => ['All', ...new Set(packages.map((p) => p.PackageType).filter(Boolean))], [packages]);
-
-  const clearAll = () => { setSearch(''); setSortBy('default'); setMinPrice(''); setMaxPrice(''); setTypeFilter('All'); setParams({}); };
-  const hasFilters = trip.theme || trip.date || trip.travelers>1 || search || sortBy !== 'default' || minPrice || maxPrice || typeFilter !== 'All';
-
-  return (
-    <div className="min-h-screen flex flex-col bg-white">
-      <Navbar />
-
-      {/* Hero Banner */}
-      <div className="bg-white py-14 border-b border-gray-100">
-        <div className="relative max-w-7xl mx-auto px-4 text-center">
-          <div className="inline-flex items-center gap-2 bg-green-50 rounded-full px-4 py-1.5 mb-4">
-            <svg className="w-4 h-4 text-green-600" fill="currentColor" viewBox="0 0 20 20">
-              <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z" />
-            </svg>
-            <span className="text-green-700 text-xs font-semibold tracking-wide uppercase">{status === "ready" ? `${packages.length} Packages Available` : status === "error" ? "Catalog unavailable" : "Loading packages…"}</span>
-          </div>
-          <h1 className="text-4xl md:text-5xl font-black text-gray-900 mb-3">Explore Somali Destinations</h1>
-          <p className="text-black font-medium text-lg max-w-xl mx-auto mb-8">Discover the beauty of Somalia through our curated regional tour packages</p>
-          {/* Search Bar in Hero */}
-          <div className="max-w-2xl mx-auto">
-            <div className="relative">
-              <svg className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
-              <input
-                type="text"
-                aria-label="Search packages"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search by name, location or type..."
-                className="w-full pl-12 pr-4 py-4 rounded-2xl text-gray-800 text-base shadow-xl focus:outline-none focus:ring-4 focus:ring-green-100"
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <main className="flex-1 max-w-7xl mx-auto px-4 py-8 w-full">
-
-        {(trip.theme || trip.date || trip.travelers>1) && <div className="mb-5 rounded-xl bg-amber-50 border border-amber-100 px-5 py-4 text-sm text-amber-900">
-          {trip.theme && <p className="font-bold capitalize">Tour type: {trip.theme}</p>}
-          {(trip.date || trip.travelers>1) && <p>{trip.date ? 'Preferred travel date: '+trip.date+' · ' : ''}{trip.travelers} traveler(s). Dates and group pricing must be confirmed separately. <Link className="underline font-bold" to="/enquiry">Ask about availability</Link></p>}
-        </div>}
-        {/* ── Premium Filter Bar ── */}
-        <div className="bg-white rounded-3xl shadow-xl shadow-gray-200/60 border border-gray-100 mb-8 overflow-hidden">
-          {/* Top row: sort + price + count */}
-          <div className="flex flex-wrap items-center gap-4 px-6 py-4 border-b border-gray-100">
-
-            {/* Sort */}
-            <div className="flex items-center gap-2">
-              <svg className="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 7h18M6 12h12M10 17h4" />
-              </svg>
-              <select
-                aria-label="Sort packages"
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-                className="bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-sm font-semibold text-gray-700 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition cursor-pointer"
-              >
-                <option value="default">Sort: Default</option>
-                <option value="name">Name A → Z</option>
-                <option value="price-asc">Price: Low → High</option>
-                <option value="price-desc">Price: High → Low</option>
-              </select>
-            </div>
-
-            <div className="w-px h-7 bg-gray-100" />
-
-            {/* Price range */}
-            <div className="flex items-center gap-2">
-              <svg className="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              <span className="text-sm font-semibold text-gray-600">Price:</span>
-              <input
-                type="number" min="0" placeholder="Min $" aria-label="Minimum price"
-                value={minPrice} onChange={(e) => setMinPrice(e.target.value)}
-                className="w-24 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-sm font-medium text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition"
-              />
-              <span className="text-gray-300 font-bold">—</span>
-              <input
-                type="number" min="0" placeholder="Max $" aria-label="Maximum price"
-                value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)}
-                className="w-24 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-sm font-medium text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition"
-              />
-            </div>
-
-            {/* Clear + Count */}
-            <div className="ml-auto flex items-center gap-3">
-              {hasFilters && (
-                <button onClick={clearAll}
-                  className="flex items-center gap-1.5 text-xs font-bold text-red-500 hover:text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 px-3 py-1.5 rounded-xl transition">
-                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                  Clear
-                </button>
-              )}
-              <div className="bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-1.5">
-                <span className="text-emerald-700 font-black text-sm">{status === "ready" ? displayed.length : "—"}</span>
-                <span className="text-emerald-600 text-xs font-semibold ml-1">{displayed.length !== 1 ? 'packages' : 'package'}</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Bottom row: type filter chips */}
-          {types.length > 1 && (
-            <div className="flex flex-wrap items-center gap-2 px-6 py-3 bg-gray-50">
-              <span className="text-xs font-bold text-gray-400 uppercase tracking-widest mr-1">Category:</span>
-              {types.map((t) => (
-                <button
-                  key={t}
-                  onClick={() => setTypeFilter(t)}
-                  className={`px-4 py-1.5 rounded-full text-sm font-bold transition-all duration-200 ${
-                    typeFilter === t
-                      ? 'bg-emerald-600 text-white shadow-md shadow-emerald-500/30 scale-105'
-                      : 'bg-white text-gray-500 border border-gray-200 hover:border-emerald-400 hover:text-emerald-600 hover:bg-emerald-50'
-                  }`}
-                >
-                  {t}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {status === "loading" ? (
-          <PageLoader />
-        ) : status === "error" ? (
-          <CatalogNotice status={status} retry={retry} />
-        ) : invalidRange ? (
-          <p role="alert" className="rounded-xl bg-amber-50 p-5 text-amber-900">Minimum price must not exceed maximum price.</p>
-        ) : displayed.length === 0 ? (
-          <div className="text-center py-24">
-            <div className="w-20 h-20 bg-gradient-to-br from-blue-100 to-indigo-100 rounded-2xl flex items-center justify-center mx-auto mb-5">
-              <svg className="w-10 h-10 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </div>
-            <p className="text-gray-700 text-xl font-bold mb-2">No packages found</p>
-            <p className="text-gray-400 text-sm mb-5">{packages.length ? "Try adjusting your search or filters." : "No packages are currently listed."}</p>
-            <button onClick={clearAll}
-              className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-6 py-2.5 rounded-xl font-semibold text-sm shadow-md shadow-blue-500/25 hover:shadow-lg transition">
-              Clear Filters
-            </button>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {displayed.map((pkg) => (
-              <div key={pkg.PackageId || pkg.id}
-                className="bg-white rounded-3xl shadow-xl shadow-gray-200/60 border border-gray-100 overflow-hidden hover:shadow-2xl hover:shadow-green-200/50 hover:-translate-y-2 hover:border-green-300 transition-all duration-300 group">
-                <div className="relative overflow-hidden">
-                  <PackagePhoto src={pkg.PackageImage} alt={pkg.PackageName} className="w-full h-52 object-cover group-hover:scale-105 transition-transform duration-500" />
-                  <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/60 to-transparent" />
-                  <span className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm text-green-700 text-xs font-bold px-3 py-1 rounded-full shadow">
-                    {pkg.PackageType}
-                  </span>
-                  <div className="absolute bottom-3 left-3">
-                    <span className="bg-gradient-to-r from-green-500 to-emerald-600 text-white text-sm font-black px-3 py-1 rounded-full shadow-lg">
-                      {priceLabel(pkg.PackagePrice)}
-                    </span>
-                  </div>
-                </div>
-                <div className="p-5">
-                  <h3 className="font-bold text-lg text-gray-800 group-hover:text-green-700 mb-1 line-clamp-1 transition-colors duration-200">{pkg.PackageName}</h3>
-                  <div className="flex items-center gap-1.5 text-black font-medium text-sm mb-3">
-                    <svg className="w-3.5 h-3.5 text-green-400 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
-                    </svg>
-                    <span className="truncate">{pkg.PackageLocation}</span>
-                  </div>
-                  {pkg.PackageFetures && (
-                    <p className="text-black font-medium text-xs leading-relaxed line-clamp-2 mb-4">{pkg.PackageFetures}</p>
-                  )}
-                  <Link
-                    to={`/packages/${pkg.PackageId || pkg.id}`}
-                    className="block w-full text-center bg-gradient-to-r from-green-600 to-green-700 text-white py-2.5 rounded-xl font-bold text-sm shadow-md shadow-green-500/25 hover:shadow-lg hover:from-green-700 hover:to-green-800 transition-all duration-200"
-                  >
-                    {pkg.PackagePrice === null ? "View Details →" : "View & Book →"}
-                  </Link>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </main>
-      <Footer />
-    </div>
-  );
+const THEMES=[['','All tours'],['adventure','Adventure'],['beach','Beaches'],['heritage','Culture & heritage'],['wildlife','Wildlife & nature'],['city','City tours']];
+export default function PackageList(){
+ const {status,data,retry}=useCatalog();const packages=useMemo(()=>data||[],[data]);
+ const [params,setParams]=useSearchParams();const trip=parseHomeSearch(params);
+ const [search,setSearch]=useState(trip.q);const [sortBy,setSortBy]=useState('default');const [minPrice,setMinPrice]=useState('');const [maxPrice,setMaxPrice]=useState('');const [typeFilter,setTypeFilter]=useState('All');
+ useEffect(()=>setSearch(trip.q),[trip.q]);
+ const filtered=useMemo(()=>filterCatalog(packages.filter(p=>matchHomeTheme(p,trip.theme)),{search,sortBy,minPrice,maxPrice,typeFilter}),[packages,trip.theme,search,sortBy,minPrice,maxPrice,typeFilter]);
+ const types=useMemo(()=>['All',...new Set(packages.map(p=>p.PackageType).filter(Boolean))],[packages]);
+ const invalidRange=minPrice!==''&&maxPrice!==''&&Number(minPrice)>Number(maxPrice);
+ const clear=()=>{setSearch('');setSortBy('default');setMinPrice('');setMaxPrice('');setTypeFilter('All');setParams({})};
+ const themeChange=theme=>{const next=new URLSearchParams(params);if(theme)next.set('theme',theme);else next.delete('theme');setParams(next);};
+ return <TravelPage><PageHero title="Find your next" accent="adventure." description="Explore tour packages by destination, travel style and budget." image="tours" breadcrumb="Tours">
+ <label className="tp-search"><MagnifyingGlassIcon/><input id="tour-search" type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search by destination, name or tour type" aria-label="Search packages"/></label>
+ </PageHero>
+ <section className="tp-wrap tp-section">
+ <div className="tp-heading-row"><div><h2>Explore tour packages</h2><p className="tp-muted">{status==='ready'?`${filtered.length} matching packages`:status==='loading'?'Checking the live catalog…':'Live catalog temporarily unavailable'}</p></div><Link className="tp-text-link" to="/destinations">Destination guide <ArrowRightIcon/></Link></div>
+ <div className="tp-chips">{THEMES.map(([key,label])=><button key={key} type="button" aria-pressed={trip.theme===key} className={trip.theme===key?'tp-chip tp-chip-active':'tp-chip'} onClick={()=>themeChange(key)}>{label}</button>)}</div>
+ <div className="tp-filterbar">
+ <span className="tp-filter-label"><AdjustmentsHorizontalIcon/> Filter & sort</span>
+ <label>Sort<select value={sortBy} onChange={e=>setSortBy(e.target.value)}><option value="default">Recommended</option><option value="name">Name A–Z</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option></select></label>
+ <label>Min price ($)<input type="number" min="0" value={minPrice} onChange={e=>setMinPrice(e.target.value)} placeholder="Any"/></label>
+ <label>Max price ($)<input type="number" min="0" value={maxPrice} onChange={e=>setMaxPrice(e.target.value)} placeholder="Any"/></label>
+ {types.length>1&&<label>Package type<select value={typeFilter} onChange={e=>setTypeFilter(e.target.value)}>{types.map(type=><option key={type}>{type}</option>)}</select></label>}
+ <button type="button" className="tp-reset" onClick={clear}>Clear filters</button>
+ </div>
+ {(trip.date||trip.travelers>1)&&<div className="tp-plan-note">{trip.date?`Preferred travel date: ${trip.date} · `:''}{trip.travelers} traveler(s). Availability and group price must be confirmed separately. <Link to="/contact">Ask about availability</Link></div>}
+ {status==='loading'?<div className="tp-empty" role="status"><ArrowPathIcon className="tp-spin"/><h3>Loading tour packages</h3></div>:status==='error'?<div className="tp-empty" role="status"><TicketIcon/><h3>Packages are temporarily unavailable</h3><p>We could not load the live catalog. You can still explore the destination guide or try again.</p><div className="tp-button-row"><button type="button" className="tr-button" onClick={retry}><ArrowPathIcon/>Try again</button><Link className="tp-secondary" to="/destinations">Explore destinations <ArrowRightIcon/></Link></div></div>:invalidRange?<div className="tp-empty" role="alert"><h3>Check your price range</h3><p>Minimum price must not exceed maximum price.</p></div>:filtered.length===0?<div className="tp-empty"><h3>{packages.length?'No matching tours':'No tours are currently listed'}</h3><p>{packages.length?'Try adjusting your filters.':'Browse the destination guide to plan a future journey.'}</p><button className="tr-button" onClick={clear}>Clear filters</button></div>:<div className="tp-card-grid">{filtered.map(p=><article className="tp-card" key={p.PackageId}><div className="tp-card-media"><PackagePhoto src={p.PackageImage} alt={p.PackageName} className="tp-package-photo"/>{p.PackageType&&<span className="tp-photo-tag">{p.PackageType}</span>}</div><div className="tp-card-body"><h3>{p.PackageName}</h3><p className="tp-location"><MapPinIcon/>{p.PackageLocation||'Location not specified'}</p><p className="tp-card-description">{p.PackageDescription||p.PackageFetures}</p><div className="tp-card-bottom"><strong>{priceLabel(p.PackagePrice)}</strong><Link className="tr-navy-button" to={'/packages/'+encodeURIComponent(p.PackageId)}>View details <ArrowRightIcon/></Link></div></div></article>)}</div>}
+ </section><section className="tp-wrap tp-bottom-cta"><div><h2>Need a custom itinerary?</h2><p>Tell us where you want to go and what you have in mind.</p></div><Link className="tr-button" to="/contact">Plan a trip <ArrowRightIcon/></Link></section>
+ </TravelPage>;
 }

@@ -2,7 +2,7 @@ import {useEffect} from 'react';
 import {useLocation} from 'react-router-dom';
 import './travel-motion.css';
 
-const REVEAL = '.tr-feature-copy,.tr-feature-media,.tr-section-title,.tr-type-card,.tr-metrics > *, .tp-heading-row,.tp-chip,.tp-filterbar,.tp-empty,.tp-card,.tp-about-image,.tp-about-grid > div:last-child,.tp-mini-card,.tp-contact-intro,.tp-contact-form,.tp-bottom-cta,.tr-footer-grid > div';
+const REVEAL = '.hm-reveal,.tr-feature-copy,.tr-feature-media,.tr-section-title,.tr-type-card,.tr-metrics > *, .tp-heading-row,.tp-chip,.tp-filterbar,.tp-empty,.tp-card,.tp-about-image,.tp-about-grid > div:last-child,.tp-mini-card,.tp-contact-intro,.tp-contact-form,.tp-bottom-cta,.tr-footer-grid > div';
 
 export default function TravelMotion(){
  const {pathname}=useLocation();

@@ -1,0 +1,41 @@
+.tr-home .hm-section{padding:76px 0}
+.tr-home .hm-wrap{max-width:1440px;width:100%;padding:0 6%;margin-inline:auto}
+.tr-home .hm-heading{text-align:center;max-width:750px;margin:0 auto 40px}
+.tr-home .hm-heading h2,.tr-home .hm-plan h2,.tr-home .hm-faq h2,.tr-home .hm-cta h2{font-size:clamp(30px,3.4vw,47px);letter-spacing:-.045em;font-weight:900;line-height:1.12;margin:0 0 14px}
+.tr-home .hm-heading h2:after,.tr-home .hm-faq h2:after,.tr-home .hm-plan h2:after{content:'';display:block;background:var(--gold);width:42px;height:4px;border-radius:4px;margin-top:13px}
+.tr-home .hm-heading h2:after{margin-inline:auto}
+.tr-home .hm-heading p,.tr-home .hm-lead,.tr-home .hm-faq-intro p{color:var(--muted);font-size:16px;line-height:1.7;margin:0}
+.tr-home .hm-step-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.tr-home .hm-step{position:relative;display:flex;gap:18px;align-items:flex-start;padding:28px 20px;border-top:1px solid #dce4e9}
+.tr-home .hm-step-icon,.tr-home .hm-service-icon{display:grid;place-items:center;flex-shrink:0;background:#ffc54b2c;color:#a86c08;width:56px;height:56px;border-radius:15px}
+.tr-home .hm-step-icon svg,.tr-home .hm-service-icon svg{width:28px;height:28px}
+.tr-home .hm-step h3,.tr-home .hm-service h3,.tr-home .hm-checks h3{margin:0 0 8px;font-size:20px;line-height:1.25;font-weight:850;letter-spacing:-.02em}
+.tr-home .hm-step p,.tr-home .hm-service p,.tr-home .hm-checks p{font-size:14px;line-height:1.65;color:var(--muted);margin:0}
+.tr-home .hm-step .hm-step-arrow{position:absolute;right:-19px;top:-12px;color:#b67a13;background:var(--paper);width:25px;height:25px;padding:4px}
+.tr-home .hm-plan{background:#f4f7f9}
+.tr-home .hm-plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,5vw,75px);align-items:center}
+.tr-home .hm-plan-image{position:relative;height:clamp(350px,34vw,500px);border-radius:26px;overflow:hidden;background:#16384d}
+.tr-home .hm-plan-image img{width:100%;height:100%;object-fit:cover;display:block;transition:scale .65s cubic-bezier(.2,.8,.2,1)}
+.tr-home .hm-plan-image span{position:absolute;bottom:13px;left:15px;background:#0b2135c9;color:#fff;font-size:11px;border-radius:8px;padding:7px 10px}
+.tr-home .hm-checks{display:grid;gap:19px;margin:24px 0}
+.tr-home .hm-checks>div{display:flex;align-items:start;gap:12px}
+.tr-home .hm-checks>div>svg{color:#d49a26;width:24px;height:24px}
+.tr-home .hm-checks h3{font-size:17px;margin-bottom:4px}
+.tr-home .hm-service-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.tr-home .hm-service{padding:26px 22px;background:var(--paper);border:1px solid #dce4e9;border-radius:16px;transition:transform .3s,box-shadow .3s,border-color .3s}
+.tr-home .hm-service h3{margin-top:18px}
+.tr-home .hm-faq{background:#f4f7f9}
+.tr-home .hm-faq-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,6vw,90px);align-items:start}
+.tr-home .hm-faq-intro h2{max-width:440px}.tr-home .hm-link{display:inline-flex;gap:8px;align-items:center;font-size:14px;font-weight:850;margin-top:22px}.tr-home .hm-link:hover{color:#aa710e}
+.tr-home .hm-questions{display:grid;gap:11px}.tr-home .hm-question{border:1px solid #dce4e9;border-radius:13px;background:var(--paper)}
+.tr-home .hm-question summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none;padding:19px 20px;font-weight:780;font-size:15px}
+.tr-home .hm-question summary::-webkit-details-marker{display:none}.tr-home .hm-question summary svg{color:#a86c08;transition:rotate .26s}.tr-home .hm-question[open] summary svg{rotate:45deg}.tr-home .hm-question p{padding:0 20px 19px;margin:0;color:var(--muted);font-size:14px;line-height:1.7}
+.tr-home .hm-question summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:10px}
+.tr-home .hm-cta-section{padding:46px 0}
+.tr-home .hm-cta{background:linear-gradient(90deg,#0b2339f2,#0f3d54c7),url('/home-media/hero.webp') center 55%/cover;color:white;padding:clamp(30px,5vw,64px);border-radius:22px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.tr-home .hm-cta h2{font-size:clamp(26px,3.2vw,42px);margin-bottom:10px}.tr-home .hm-cta p{color:#e2edf4;line-height:1.6;margin:0;font-size:15px}.tr-home .hm-cta-actions{display:flex;gap:10px;flex-wrap:wrap}
+html.dark .tr-home .hm-plan,html.dark .tr-home .hm-faq{background:#172b3b}html.dark .tr-home .hm-service,html.dark .tr-home .hm-question,html.dark .tr-home .hm-step{border-color:#33485b}html.dark .tr-home .hm-step-icon,html.dark .tr-home .hm-service-icon{color:var(--gold)}
+@media(hover:hover) and (pointer:fine){.tr-home .hm-plan-image:hover img{scale:1.045}.tr-home .hm-service:hover{transform:translateY(-5px);box-shadow:0 12px 28px #0b213512;border-color:#d6a74b}}
+@media(max-width:950px){.tr-home .hm-section{padding:55px 0}.tr-home .hm-step-grid{gap:12px}.tr-home .hm-step{flex-direction:column;padding:20px 9px}.tr-home .hm-service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tr-home .hm-plan-grid{gap:25px}.tr-home .hm-plan-image{height:380px}.tr-home .hm-faq-grid{gap:30px}}
+@media(max-width:620px){.tr-home .hm-section{padding:44px 0}.tr-home .hm-wrap{padding:0 5%}.tr-home .hm-heading{margin-bottom:25px;text-align:start}.tr-home .hm-heading h2:after{margin-inline:0}.tr-home .hm-step-grid,.tr-home .hm-plan-grid,.tr-home .hm-faq-grid{grid-template-columns:1fr}.tr-home .hm-step{flex-direction:row;padding:18px 0}.tr-home .hm-step .hm-step-arrow{display:none}.tr-home .hm-plan-image{height:260px}.tr-home .hm-service-grid{gap:10px}.tr-home .hm-service{padding:17px 14px}.tr-home .hm-service h3{font-size:17px}.tr-home .hm-service p{font-size:13px}.tr-home .hm-step-icon,.tr-home .hm-service-icon{width:45px;height:45px}.tr-home .hm-service-icon svg{width:23px;height:23px}.tr-home .hm-cta{flex-direction:column;align-items:start}.tr-home .hm-question summary{font-size:14px}.tr-home .hm-cta-section{padding:30px 0}}
+@media(prefers-reduced-motion:reduce){.tr-home .hm-service,.tr-home .hm-plan-image img,.tr-home .hm-question summary svg{transition:none!important}.tr-home .hm-service:hover{transform:none}.tr-home .hm-plan-image:hover img{scale:1}}

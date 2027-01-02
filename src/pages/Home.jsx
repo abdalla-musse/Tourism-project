@@ -7,6 +7,7 @@ import './home-redesign.css';
 import './home-tour-only.css';
 import {COPY} from '../components/travel-copy';
 import {TravelHeader,TravelFooter} from '../components/TravelShell';
+import HomeContent from '../components/HomeContent';
 
 const TYPES=['adventure','beach','heritage','wildlife','city','custom'];
 const TYPE_ICONS=[ArrowTrendingUpIcon,SunIcon,BuildingOffice2Icon,CameraIcon,MapPinIcon,MapIcon];
@@ -37,6 +38,7 @@ export default function Home(){
    <div className="tr-type-grid">{TYPES.map((type,i)=>{const Icon=TYPE_ICONS[i];return <Link key={type} to={type==='custom'?'/enquiry':'/packages?theme='+type} className="tr-type-card"><span className="tr-sprite" style={sprite(i)}/><span className="tr-type-overlay"/><span className="tr-type-label"><Icon/>{c.category[i]}</span></Link>})}</div>
   </section>
   <section className="tr-metrics tr-metrics-three" aria-label="Live catalog statistics">{metrics.map(([Icon,label,value])=><div key={label}><Icon/><span><b>{status==='ready'?value:'—'}</b><small>{label}</small></span></div>)}<Link to="/enquiry"><ChatBubbleLeftRightIcon/><span><b>{c.help}</b><small>{c.support}</small></span></Link></section>
+  <HomeContent lang={lang}/>
  </main>
  <TravelFooter />
  </div>;

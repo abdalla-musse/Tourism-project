@@ -19,7 +19,7 @@ export function TravelHeader({hero=false}){
  const navigate=useNavigate();
  const [menu,setMenu]=useState(false);
  const [profile,setProfile]=useState(false);
- const links=[['/',t.home],['/packages',t.tours],['/destinations',c.destinations],['/about',t.about],['/contact',c.contact]];
+ const links=[['/',t.home],['/packages',t.tours],['/about',t.about],['/contact',c.contact]];
  const navigation=([to,label])=><NavLink key={to} end={to==='/'} to={to} className={({isActive})=>isActive?'tr-active':''} onClick={()=>{setMenu(false);setProfile(false);}}>{label}</NavLink>;
  function search(){const node=document.getElementById(pathname==='/'?'home-destination':'tour-search');if(node)node.focus();else navigate('/packages');}
  return <header className={'tr-header '+(hero?'':'tr-inner-header')}>
@@ -37,7 +37,7 @@ export function TravelHeader({hero=false}){
 
 export function TravelFooter(){
  const {t,lang}=useLanguage();const c=COPY[lang]||COPY.en;
- return <footer className="tr-footer"><div className="tr-footer-grid"><div><Brand/><p>{c.subtitle}</p><small className="tr-credit">{c.illustration}</small></div><div><h3>{c.quick}</h3><Link to="/">{t.home}</Link><Link to="/packages">{t.tours}</Link><Link to="/destinations">{c.destinations}</Link><Link to="/about">{t.about}</Link><Link to="/contact">{c.contact}</Link></div><div><h3>{c.support}</h3><Link to="/faq">{t.faq}</Link><Link to="/contact">{t.enquiry}</Link><Link to="/issue-tickets">{c.help}</Link></div><div><h3>{c.plan}</h3><p>{c.description}</p><Link className="tr-button tr-footer-cta" to="/contact">{c.help}<ArrowRightIcon/></Link></div></div><div className="tr-footer-bottom"><span>© {new Date().getFullYear()} TMS — Tourism Management System</span><div><Link to="/privacy">{t.privacy}</Link><Link to="/terms">{t.terms}</Link></div></div></footer>;
+ return <footer className="tr-footer"><div className="tr-footer-grid"><div><Brand/><p>{c.subtitle}</p><small className="tr-credit">{c.illustration}</small></div><div><h3>{c.quick}</h3><Link to="/">{t.home}</Link><Link to="/packages">{t.tours}</Link><Link to="/about">{t.about}</Link><Link to="/contact">{c.contact}</Link></div><div><h3>{c.support}</h3><Link to="/faq">{t.faq}</Link><Link to="/contact">{t.enquiry}</Link><Link to="/issue-tickets">{c.help}</Link></div><div><h3>{c.plan}</h3><p>{c.description}</p><Link className="tr-button tr-footer-cta" to="/contact">{c.help}<ArrowRightIcon/></Link></div></div><div className="tr-footer-bottom"><span>© {new Date().getFullYear()} TMS — Tourism Management System</span><div><Link to="/privacy">{t.privacy}</Link><Link to="/terms">{t.terms}</Link></div></div></footer>;
 }
 
 export function TravelPage({children}){return <div className="tr-home tr-page"><TravelHeader/><main>{children}</main><TravelFooter/></div>}

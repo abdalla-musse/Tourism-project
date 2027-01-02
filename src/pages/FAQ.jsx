@@ -43,7 +43,7 @@ const FAQS = [
     category: 'Tours',
     icon: 'fa-solid fa-map-location-dot',
     q: 'What destinations do you cover?',
-    a: 'Our destination guide covers six continents, including Somalia. Check the live tour catalog for currently available packages and contact us about other destinations.',
+    a: 'TMS supports international travel packages, including Somalia. Check the live catalog for available tours or contact us for other locations.',
   },
   {
     category: 'Tours',

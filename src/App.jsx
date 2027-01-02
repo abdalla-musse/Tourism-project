@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import { ToastProvider } from "./context/ToastContext";
 import { DarkModeProvider } from "./context/DarkModeContext";
@@ -14,7 +14,6 @@ import SessionTimeout from "./components/SessionTimeout";
 
 import Home            from "./pages/Home";
 import PackageList     from "./pages/PackageList";
-import Destinations    from "./pages/Destinations";
 import PackageDetails  from "./pages/PackageDetails";
 import Login           from "./pages/Login";
 import Register        from "./pages/Register";
@@ -59,7 +58,7 @@ export default function App() {
           <Routes>
             <Route path="/"               element={<Home />} />
             <Route path="/packages"       element={<PackageList />} />
-            <Route path="/destinations"   element={<Destinations />} />
+            <Route path="/destinations"   element={<Navigate to="/packages" replace />} />
             <Route path="/packages/:id"   element={<PackageDetails />} />
             <Route path="/login"          element={<Login />} />
             <Route path="/register"       element={<Register />} />

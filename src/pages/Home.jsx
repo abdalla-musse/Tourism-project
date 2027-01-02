@@ -1,269 +1,104 @@
-import { Link } from 'react-router-dom';
+import {useState} from 'react';
+import {Link,useNavigate} from 'react-router-dom';
+import {ArrowRightIcon, Bars3Icon, XMarkIcon, GlobeAltIcon, MapPinIcon, CalendarDaysIcon, UserGroupIcon, MagnifyingGlassIcon, MapIcon, ChatBubbleLeftRightIcon, TicketIcon, BriefcaseIcon, ChevronUpIcon, ChevronDownIcon, PlayCircleIcon, SunIcon, MoonIcon, BookmarkIcon, BuildingOffice2Icon, CameraIcon, SparklesIcon, ArrowTrendingUpIcon, PhotoIcon} from '@heroicons/react/24/outline';
+import {useAuth} from '../context/AuthContext';
+import {useLanguage} from '../context/LanguageContext';
+import {useDarkMode} from '../context/DarkModeContext';
 import useCatalog from '../hooks/useCatalog';
-import { catalogStats, priceLabel } from '../lib/catalog';
-import CatalogNotice from '../components/CatalogNotice';
-import PackagePhoto from '../components/PackagePhoto';
-import Spinner from '../components/Spinner';
-import Navbar from '../components/Navbar';
-import Footer from '../components/Footer';
-import { useAuth } from '../context/AuthContext';
-import { useLanguage } from '../context/LanguageContext';
+import {catalogStats,priceLabel} from '../lib/catalog';
+import './home-redesign.css';
 
-const FEATURES = (t) => [
-  {
-    icon: '🌍',
-    title: t.globalDestinations || 'Global Destinations',
-    desc: t.globalDestinationsDesc || 'Explore breathtaking destinations with carefully planned experiences.',
-  },
-  {
-    icon: '💰',
-    title: t.bestValue || 'Best Value',
-    desc: t.bestValueDesc || 'Transparent prices, strong deals, and packages for every budget.',
-  },
-  {
-    icon: '🛡️',
-    title: t.safeBooking || 'Safe Booking',
-    desc: 'Sign in to manage your booking requests and travel history.',
-  },
-  {
-    icon: '🎧',
-    title: t.travelSupport || 'Travel Support',
-    desc: t.travelSupportDesc || 'Send your travel questions through our enquiry form.',
-  },
-];
+const COPY={
+ en:{head:['Explore','Extraordinary','Destinations'],subtitle:'Discover, plan, and book unforgettable travel experiences with our all-in-one tourism management platform.',destination:'Destination',where:'Where do you want to go?',dates:'Travel date',travelers:'Travelers',search:'Search tours',featured:'Featured destination',discover:'Discover',country:'Somalia',description:'Discover the coast, rich culture and diverse landscapes. Explore Somali destinations and find your next adventure.',types:'Explore by tour type',destinations:'Destinations',contact:'Contact',story:'Watch destination story',learn:'Explore Somalia',all:'View all tours',resources:'Travel resources',support:'Travel support',help:'Ask a question',quick:'Quick links',plan:'Plan your trip',account:'My account',illustration:'Editorial travel imagery',coasts:'Stunning coasts',heritage:'Rich heritage',adventure:'Unique adventures',category:['Adventure tours','Beach getaways','Cultural heritage','Wildlife safaris','City tours','Custom itineraries']},
+ so:{head:['Sahami','Goobaha Dalxiiska','Cajiibka ah'],subtitle:'Sahami, qorshee oo dalbo safarkaaga adigoo adeegsanaya nidaamka maamulka dalxiiska.',destination:'Goobta',where:'Halkee rabtaa inaad tagto?',dates:'Taariikhda safarka',travelers:'Safrayaal',search:'Raadi safarro',featured:'Goobta la xushay',discover:'Baro',country:'Soomaaliya',description:'Sahami xeebaha, dhaqanka hodanka ah iyo muuqaallada kala duwan. Hel goobta safarkaaga xiga.',types:'Sahami noocyada safarka',destinations:'Goobaha dalxiiska',contact:'Xiriir',story:'Daawo muuqaalka dalxiiska',learn:'Sahami Soomaaliya',all:'Arag dhammaan safarrada',resources:'Macluumaadka safarka',support:'Taageerada safarka',help:'Weydii su’aal',quick:'Xiriirro degdeg ah',plan:'Qorshee safarkaaga',account:'Akoonkayga',illustration:'Sawirro tusaale dalxiis',coasts:'Xeebo qurux badan',heritage:'Dhaqan hodan ah',adventure:'Safarro gaar ah',category:['Dalxiis tacabur','Dalxiis xeebeed','Dhaqan iyo taariikh','Duurjoog','Dalxiis magaalo','Safar gaar ah']},
+ ar:{head:['استكشف','وجهات','استثنائية'],subtitle:'اكتشف وخطط واحجز تجارب سفر مميزة عبر منصة إدارة السياحة المتكاملة.',destination:'الوجهة',where:'إلى أين تريد الذهاب؟',dates:'تاريخ السفر',travelers:'المسافرون',search:'ابحث عن الجولات',featured:'وجهة مميزة',discover:'اكتشف',country:'الصومال',description:'استكشف السواحل والثقافة الغنية والمناظر الطبيعية المتنوعة واعثر على مغامرتك القادمة.',types:'استكشف أنواع الرحلات',destinations:'الوجهات',contact:'تواصل معنا',story:'شاهد قصة الوجهة',learn:'استكشف الصومال',all:'عرض جميع الجولات',resources:'موارد السفر',support:'دعم السفر',help:'اطرح سؤالاً',quick:'روابط سريعة',plan:'خطط لرحلتك',account:'حسابي',illustration:'صور سفر توضيحية',coasts:'سواحل جميلة',heritage:'تراث غني',adventure:'مغامرات فريدة',category:['المغامرات','الشواطئ','التراث الثقافي','الحياة البرية','جولات المدن','رحلات مخصصة']}
+};
+const TYPES=['adventure','beach','heritage','wildlife','city','custom'];
+const TYPE_ICONS=[ArrowTrendingUpIcon,SunIcon,BuildingOffice2Icon,CameraIcon,MapPinIcon,MapIcon];
+const STYLE_POS=['0% 0%','50% 0%','100% 0%','0% 100%','50% 100%','100% 100%'];
+const THUMBS=[1,2,5];
+const sprite=(n)=>({backgroundPosition:STYLE_POS[n]});
 
-const STEPS = (t) => [
-  { n: '01', title: t.choosePackage || 'Choose Package', desc: t.choosePackageDesc || 'Browse destinations and select the tour that fits your dream trip.', icon: '🔎' },
-  { n: '02', title: t.bookOnline || 'Book Online', desc: t.bookOnlineDesc || 'Reserve your trip quickly and receive confirmation without stress.', icon: '✅' },
-  { n: '03', title: t.enjoyTravel || 'Enjoy Travel', desc: t.enjoyTravelDesc || 'Relax and enjoy a well-organized travel experience.', icon: '✈️' },
-];
+function Brand(){return <Link to="/" className="tr-brand" aria-label="TMS Home"><span className="tr-brand-mark"><PhotoIcon/></span><strong>TMS</strong><small>Tourism Management System</small></Link>}
 
-const TRAVEL_RESOURCES = [
-  { title: 'Frequently asked questions', text: 'Find answers to common questions before planning your journey.', to: '/faq', label: 'Read FAQs' },
-  { title: 'Plan your trip', text: 'Compare destinations, dates and package details in the catalog.', to: '/packages', label: 'Browse packages' },
-  { title: 'Get travel support', text: 'Ask a question about travel arrangements or a package.', to: '/enquiry', label: 'Send an enquiry' },
-];
-
-export default function Home() {
-  const { user } = useAuth();
-  const { t } = useLanguage();
-  const {status,data,retry} = useCatalog();
-  const packages = data || [];
-  const packageList = packages.slice(0,6);
-  const stats = catalogStats(packages);
-  const statsCards = [
-    {label: t.statTours || 'Tour Packages', value: stats.packages, icon:'🧳'},
-    {label: t.statDestinations || 'Destinations', value:stats.locations, icon:'🌍'},
-    {label: t.categories || 'Tour Categories', value:stats.categories, icon:'🗺️'},
-    {label: t.startFrom || 'Starting from', value:stats.lowestPrice===null?'—':priceLabel(stats.lowestPrice), icon:'💰'}
-  ];
-
-  return (
-    <div className="min-h-screen bg-slate-950 text-slate-900">
-      <Navbar />
-
-      <section className="relative isolate overflow-hidden bg-slate-950 pt-24 text-white">
-        <div className="absolute inset-0 -z-10">
-          <video
-            autoPlay
-            muted
-            loop
-            playsInline
-            poster="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1800&q=85"
-            className="h-full w-full object-cover opacity-80"
-          >
-            <source src="/WhatsApp Video 2026-05-13 at 2.57.22 AM.mp4" type="video/mp4" />
-          </video>
-          <div className="absolute inset-0 bg-gradient-to-br from-slate-950/80 via-slate-950/40 to-emerald-950/30" />
-          <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-white to-transparent" />
-        </div>
-
-        <div className="mx-auto max-w-4xl px-6 pb-28 pt-16 text-center">
-          <div className="animate-fade-in-left">
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-sm font-semibold text-white/90 backdrop-blur">
-              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-              {t.hero_badge}
-            </div>
-
-            <h1 className="max-w-4xl text-5xl font-black leading-[1.05] tracking-tight md:text-7xl">
-              {t.hero_title}
-            </h1>
-
-            <p className="mt-6 max-w-2xl text-lg leading-8 text-white/80 md:text-xl">
-              {t.hero_sub}
-            </p>
-
-            <div className="mt-9 flex flex-col gap-4 sm:flex-row justify-center">
-              <Link
-                to="/packages"
-                className="inline-flex items-center justify-center rounded-2xl bg-emerald-500 px-8 py-4 text-base font-black text-white shadow-2xl shadow-emerald-900/40 transition hover:-translate-y-1 hover:bg-emerald-400"
-              >
-                {t.explore}
-              </Link>
-              {!user && (
-                <Link
-                  to="/register"
-                  className="inline-flex items-center justify-center rounded-2xl border border-white/20 bg-white/10 px-8 py-4 text-base font-black text-white backdrop-blur transition hover:-translate-y-1 hover:bg-white/20"
-                >
-                  {t.createAccount}
-                </Link>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <main className="bg-white">
-        <section className="py-16" aria-label="Live catalog statistics">
-          <div className="mx-auto max-w-7xl px-6">
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {statsCards.map((stat) => (
-                <div key={stat.label} className="rounded-[1.75rem] border border-slate-100 bg-white p-7 text-center shadow-xl shadow-slate-200/60 transition hover:-translate-y-1 hover:shadow-2xl">
-                  <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-3xl">
-                    {stat.icon}
-                  </div>
-                  <p className="text-3xl font-black text-slate-900">
-                    {status === "ready" ? stat.value : "—"}
-                  </p>
-                  <p className="mt-1 font-bold text-slate-500">{stat.label}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="py-20">
-          <div className="mx-auto max-w-7xl px-6">
-            <div className="mb-12 flex flex-col justify-between gap-5 md:flex-row md:items-end">
-              <div>
-                <p className="font-black uppercase tracking-[0.25em] text-emerald-600">{t.allPackages}</p>
-                <h2 className="mt-3 text-4xl font-black tracking-tight text-slate-950 md:text-5xl">{t.packageList}</h2>
-                <p className="mt-4 max-w-2xl text-lg text-slate-600">{t.packageListDesc || 'Browse all available travel packages and find your perfect trip.'}</p>
-              </div>
-              <Link to="/packages" className="font-black text-emerald-600 hover:text-emerald-700">
-                {t.viewAll}
-              </Link>
-            </div>
-
-            {status === "loading" ? (
-              <div className="flex justify-center py-20"><Spinner size="lg" /></div>
-            ) : status === "error" ? (
-              <CatalogNotice status={status} retry={retry} />
-            ) : packageList.length === 0 ? (
-              <div className="rounded-[2rem] border border-dashed border-slate-300 bg-slate-50 p-12 text-center">
-                <p className="text-lg font-bold text-slate-600">{t.noPackages || "No packages found yet."}</p>
-              </div>
-            ) : (
-              <div className="grid gap-7 md:grid-cols-2 lg:grid-cols-4">
-                {packageList.map((pkg) => (
-                  <article key={pkg.PackageId || pkg.id} className="group overflow-hidden rounded-[2rem] border border-slate-100 bg-white shadow-xl shadow-slate-200/70 transition duration-300 hover:-translate-y-2 hover:shadow-2xl">
-                    <div className="relative h-60 overflow-hidden">
-                      <PackagePhoto src={pkg.PackageImage} alt={pkg.PackageName} className="h-full w-full object-cover transition duration-700 group-hover:scale-110" />
-                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/20 to-transparent" />
-                      <div className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-xs font-black text-emerald-700 shadow">
-                        {pkg.PackageType || 'Tour'}
-                      </div>
-                      <div className="absolute bottom-4 left-4 right-4">
-                        <p className="text-sm font-semibold text-white/75">{t.startFrom}</p>
-                        <p className="text-2xl font-black text-white">{priceLabel(pkg.PackagePrice)}</p>
-                      </div>
-                    </div>
-                    <div className="p-6">
-                      <h3 className="line-clamp-1 text-lg font-black text-slate-950">{pkg.PackageName}</h3>
-                      <p className="mt-2 flex items-center gap-2 text-sm font-semibold text-slate-500">📍 {pkg.PackageLocation || 'Location not specified'}</p>
-                      <Link
-                        to={`/packages/${pkg.PackageId || pkg.id}`}
-                        className="mt-5 inline-flex w-full items-center justify-center rounded-2xl bg-slate-950 px-5 py-3 font-black text-white transition hover:bg-emerald-600"
-                      >
-                        {t.viewDetails}
-                      </Link>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            )}
-          </div>
-        </section>
-
-        <section className="bg-slate-50 py-20">
-          <div className="mx-auto max-w-7xl px-6">
-            <div className="text-center">
-              <p className="font-black uppercase tracking-[0.25em] text-emerald-600">{t.simpleProcess}</p>
-              <h2 className="mt-3 text-4xl font-black text-slate-950 md:text-5xl">{t.howItWorks}</h2>
-            </div>
-            <div className="mt-14 grid gap-7 md:grid-cols-3">
-              {STEPS(t).map((step) => (
-                <div key={step.n} className="relative rounded-[2rem] bg-white p-8 shadow-xl shadow-slate-200/70">
-                  <div className="mb-8 flex items-center justify-between">
-                    <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-3xl">{step.icon}</span>
-                    <span className="text-5xl font-black text-emerald-400/80">{step.n}</span>
-                  </div>
-                  <h3 className="text-2xl font-black text-slate-950">{step.title}</h3>
-                  <p className="mt-3 leading-7 text-slate-600">{step.desc}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="py-20">
-          <div className="mx-auto max-w-7xl px-6">
-            <div className="mb-12 text-center">
-              <p className="font-black uppercase tracking-[0.25em] text-emerald-600">{t.whyUs}</p>
-              <h2 className="mt-3 text-4xl font-black text-slate-950 md:text-5xl">{t.travelEasier}</h2>
-              <p className="mx-auto mt-4 max-w-2xl text-lg text-slate-600">{t.travelEasierDesc || 'We combine beautiful destinations, fair pricing, and reliable support into one smooth booking experience.'}</p>
-            </div>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {FEATURES(t).map((feature) => (
-                <div key={feature.title} className="rounded-[2rem] border border-slate-100 bg-white p-7 shadow-xl shadow-slate-200/70 transition hover:-translate-y-1 hover:shadow-2xl">
-                  <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-950 text-3xl text-white">{feature.icon}</div>
-                  <h3 className="text-xl font-black text-slate-950">{feature.title}</h3>
-                  <p className="mt-3 leading-7 text-slate-600">{feature.desc}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="bg-slate-950 py-20 text-white">
-          <div className="mx-auto max-w-7xl px-6">
-            <div className="mb-12 text-center">
-              <p className="font-black uppercase tracking-[0.25em] text-emerald-400">Travel resources</p>
-              <h2 className="mt-3 text-4xl font-black md:text-5xl">Plan with confidence</h2>
-            </div>
-            <div className="grid gap-7 md:grid-cols-3">
-              {TRAVEL_RESOURCES.map((item) => (
-                <article key={item.title} className="rounded-[2rem] border border-white/10 bg-white/10 p-8 backdrop-blur">
-                  <h3 className="text-xl font-black">{item.title}</h3>
-                  <p className="mt-3 leading-7 text-white/80">{item.text}</p>
-                  <Link to={item.to} className="mt-6 inline-flex font-bold text-emerald-300 hover:text-white">{item.label} →</Link>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="relative overflow-hidden py-24">
-          <div className="absolute inset-0 bg-gradient-to-br from-emerald-500 via-teal-600 to-slate-950" />
-          <div className="absolute -left-28 top-0 h-72 w-72 rounded-full bg-white/20 blur-3xl" />
-          <div className="absolute -right-28 bottom-0 h-96 w-96 rounded-full bg-white/10 blur-3xl" />
-          <div className="relative mx-auto max-w-4xl px-6 text-center text-white">
-            <p className="mx-auto mb-6 inline-flex rounded-full bg-white/15 px-5 py-2 font-bold backdrop-blur">{t.ctaBadge || 'Start your next adventure today'}</p>
-            <h2 className="text-4xl font-black leading-tight md:text-6xl">{t.ctaTitle || 'Ready to book your dream destination?'}</h2>
-            <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-white/80">{t.ctaSub || 'Create an account, browse packages, and plan your journey with a platform built for modern travelers.'}</p>
-            <div className="mt-10 flex flex-col justify-center gap-4 sm:flex-row">
-              <Link to="/register" className="rounded-2xl bg-white px-9 py-4 font-black text-emerald-700 shadow-2xl transition hover:-translate-y-1">
-                {t.getStarted}
-              </Link>
-              <Link to="/packages" className="rounded-2xl border border-white/25 bg-white/10 px-9 py-4 font-black text-white backdrop-blur transition hover:-translate-y-1 hover:bg-white/20">
-                {t.browsePackages}
-              </Link>
-            </div>
-          </div>
-        </section>
-      </main>
-
-      <Footer />
+export default function Home(){
+ const {user, logoutUser}=useAuth();
+ const {t,lang,setLang}=useLanguage();
+ const {dark,toggle}=useDarkMode();
+ const c=COPY[lang]||COPY.en;
+ const navigate=useNavigate();
+ const {status,data}=useCatalog();
+ const stats=catalogStats(data||[]);
+ const [destination,setDestination]=useState('');
+ const [date,setDate]=useState('');
+ const [travelers,setTravelers]=useState('1');
+ const [menu,setMenu]=useState(false);
+ const [profile,setProfile]=useState(false);
+ const [scene,setScene]=useState(0);
+ const [playing,setPlaying]=useState(false);
+ const search=(e)=>{e.preventDefault();const params=new URLSearchParams();if(destination.trim())params.set('q',destination.trim());if(date)params.set('date',date);if(travelers!=='1')params.set('travelers',travelers);navigate('/packages'+(params.size?'?'+params:''));};
+ const nextScene=(direction)=>{setPlaying(false);setScene(s=>(s+direction+4)%4);};
+ const changeScene=(s)=>{setPlaying(false);setScene(s);};
+ const links=[['/',t.home],['/packages',t.tours],['#featured-destination',c.destinations],['/about',t.about],['/contact',c.contact]];
+ const metrics=[[UserGroupIcon,c.travelers,'—'],[MapPinIcon,t.statDestinations,stats.locations],[BriefcaseIcon,t.statTours,stats.packages],[TicketIcon,t.startFrom,stats.lowestPrice===null?'—':priceLabel(stats.lowestPrice)]];
+ return <div className="tr-home">
+ <section className="tr-hero">
+  <header className="tr-header">
+   <div className="tr-nav">
+    <Brand/>
+    <nav className="tr-links" aria-label="Main navigation">{links.map(([to,label])=>to.startsWith('#')?<a key={to} href={to}>{label}</a>:<Link key={to} className={to==='/'?'tr-active':''} to={to}>{label}</Link>)}</nav>
+    <div className="tr-actions">
+     <button className="tr-icon-button" aria-label={c.search} onClick={()=>document.getElementById('home-destination')?.focus()}><MagnifyingGlassIcon/></button>
+     <label className="tr-lang"><GlobeAltIcon/><select value={lang} onChange={e=>setLang(e.target.value)} aria-label="Language"><option value="en">EN</option><option value="so">SO</option><option value="ar">AR</option></select></label>
+     <button className="tr-icon-button tr-theme" onClick={toggle} aria-label={dark?'Light mode':'Dark mode'}>{dark?<SunIcon/>:<MoonIcon/>}</button>
+     {user?<div className="tr-account"><button className="tr-outline" onClick={()=>setProfile(p=>!p)} aria-expanded={profile}>{c.account}</button>{profile&&<div className="tr-account-menu"><Link to="/profile">{t.profile}</Link><Link to="/tour-history">{t.myBookings}</Link><Link to="/issue-tickets">{c.support}</Link><button onClick={()=>{logoutUser();setProfile(false);}}>{t.logout}</button></div>}</div>:<><Link className="tr-outline" to="/login">{t.signIn}</Link><Link className="tr-button tr-create" to="/register">{t.createAccount}</Link></>}
+     <button className="tr-menu-toggle tr-icon-button" aria-label="Toggle menu" aria-expanded={menu} onClick={()=>setMenu(m=>!m)}>{menu?<XMarkIcon/>:<Bars3Icon/>}</button>
     </div>
-  );
+   </div>
+   {menu&&<nav className="tr-mobile-links" aria-label="Mobile navigation">{links.map(([to,label])=>to.startsWith('#')?<a key={to} href={to} onClick={()=>setMenu(false)}>{label}</a>:<Link key={to} to={to} onClick={()=>setMenu(false)}>{label}</Link>)}{!user&&<Link to="/register">{t.createAccount}</Link>}</nav>}
+  </header>
+  <div className="tr-hero-inner">
+   <div className="tr-hero-copy">
+    <p className="tr-eyebrow">TMS — TOURISM MANAGEMENT SYSTEM</p>
+    <h1>{c.head[0]}<br/>{c.head[1]}<br/><span>{c.head[2]}</span></h1>
+    <p className="tr-subtitle">{c.subtitle}</p>
+    <form className="tr-search" onSubmit={search}>
+     <label className="tr-search-field"><MapPinIcon/><span><b>{c.destination}</b><input id="home-destination" value={destination} onChange={e=>setDestination(e.target.value)} maxLength={100} placeholder={c.where}/></span></label>
+     <label className="tr-search-field"><CalendarDaysIcon/><span><b>{c.dates}</b><input type="date" min={new Date().toISOString().slice(0,10)} value={date} onChange={e=>setDate(e.target.value)}/></span></label>
+     <label className="tr-search-field"><UserGroupIcon/><span><b>{c.travelers}</b><select value={travelers} onChange={e=>setTravelers(e.target.value)}>{Array.from({length:8},(_,i)=><option key={i+1} value={i+1}>{i+1}</option>)}</select></span></label>
+     <button className="tr-button tr-search-button" type="submit"><MagnifyingGlassIcon/>{c.search}</button>
+    </form>
+    <div className="tr-benefits"><Link to="/packages"><TicketIcon/>{t.browsePackages}</Link><Link to="/enquiry"><MapIcon/>{c.plan}</Link><Link to="/contact"><ChatBubbleLeftRightIcon/>{c.support}</Link><Link to="/tour-history"><BookmarkIcon/>{t.myBookings}</Link></div>
+   </div>
+  </div>
+ </section>
+ <main>
+  <section className="tr-feature" id="featured-destination">
+   <div className="tr-feature-media">
+    {playing?<video src="/WhatsApp Video 2026-05-13 at 2.57.22 AM.mp4" controls autoPlay muted playsInline className="tr-feature-video"/>:scene===0?<img src="/home-media/feature.webp" alt="Illustrative camel caravan on an ocean beach at sunset"/>:<span className="tr-feature-picture tr-sprite" style={sprite(THUMBS[scene-1])}/>}
+    {!playing&&scene===0&&<button className="tr-play" onClick={()=>setPlaying(true)}><PlayCircleIcon/><span>{c.story}<small>Somalia</small></span></button>}
+    {playing&&<button className="tr-close-video" onClick={()=>setPlaying(false)} aria-label="Close video"><XMarkIcon/></button>}
+   </div>
+   <div className="tr-feature-copy">
+    <p className="tr-kicker"><span/>{c.featured}</p>
+    <h2>{c.discover} <span>{c.country}</span></h2>
+    <p>{c.description}</p>
+    <div className="tr-feature-tags"><span><SunIcon/>{c.coasts}</span><span><BuildingOffice2Icon/>{c.heritage}</span><span><SparklesIcon/>{c.adventure}</span></div>
+    <Link className="tr-navy-button" to="/packages">{c.learn}<ArrowRightIcon/></Link>
+   </div>
+   <div className="tr-thumbs">
+    <button onClick={()=>nextScene(-1)} aria-label="Previous image"><ChevronUpIcon/></button>
+    <button className={scene===0?'tr-selected':''} onClick={()=>changeScene(0)} aria-label="Camel caravan"><img src="/home-media/feature.webp" alt=""/></button>
+    {THUMBS.map((n,i)=><button className={scene===i+1?'tr-selected':''} key={n} onClick={()=>changeScene(i+1)} aria-label={c.category[n]}><span className="tr-sprite" style={sprite(n)}/></button>)}
+    <button onClick={()=>nextScene(1)} aria-label="Next image"><ChevronDownIcon/></button>
+   </div>
+  </section>
+  <section className="tr-types">
+   <div className="tr-section-title"><h2>{c.types}</h2><Link to="/packages">{c.all}<ArrowRightIcon/></Link></div>
+   <div className="tr-type-grid">{TYPES.map((type,i)=>{const Icon=TYPE_ICONS[i];return <Link key={type} to={type==='custom'?'/enquiry':'/packages?theme='+type} className="tr-type-card"><span className="tr-sprite" style={sprite(i)}/><span className="tr-type-overlay"/><span className="tr-type-label"><Icon/>{c.category[i]}</span></Link>})}</div>
+  </section>
+  <section className="tr-metrics" aria-label="Live catalog statistics">{metrics.slice(1).map(([Icon,label,value])=><div key={label}><Icon/><span><b>{status==='ready'?value:'—'}</b><small>{label}</small></span></div>)}<Link to="/enquiry"><ChatBubbleLeftRightIcon/><span><b>{c.help}</b><small>{c.support}</small></span></Link></section>
+ </main>
+ <footer className="tr-footer"><div className="tr-footer-grid"><div><Brand/><p>{c.subtitle}</p><small className="tr-credit">{c.illustration}</small></div><div><h3>{c.quick}</h3><Link to="/">{t.home}</Link><Link to="/packages">{t.tours}</Link><Link to="/about">{t.about}</Link><Link to="/contact">{c.contact}</Link></div><div><h3>{c.support}</h3><Link to="/faq">{t.faq}</Link><Link to="/enquiry">{t.enquiry}</Link><Link to="/issue-tickets">{c.help}</Link></div><div><h3>{c.plan}</h3><p>{c.description}</p><Link className="tr-button tr-footer-cta" to="/enquiry">{c.help}<ArrowRightIcon/></Link></div></div><div className="tr-footer-bottom"><span>© {new Date().getFullYear()} TMS — Tourism Management System</span><div><Link to="/privacy">{t.privacy}</Link><Link to="/terms">{t.terms}</Link></div></div></footer>
+ </div>;
 }

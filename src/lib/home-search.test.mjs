@@ -1,0 +1,4 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {parseHomeSearch,matchHomeTheme} from './home-search.js';
+test('trip search reads destination, date, group and valid theme',()=>assert.deepEqual(parseHomeSearch(new URLSearchParams('q=Berbera&date=2027-06-01&travelers=3&theme=beach')),{q:'Berbera',date:'2027-06-01',travelers:3,theme:'beach'}));
+test('invalid values fall back safely',()=>assert.deepEqual(parseHomeSearch(new URLSearchParams('theme=constructor&travelers=100&date=bad')),{q:'',date:'',travelers:1,theme:''}));
+test('legacy package categories are searchable',()=>{assert.equal(matchHomeTheme({PackageType:'History & Diving'},'beach'),true);assert.equal(matchHomeTheme({PackageType:'Historical'},'heritage'),true);assert.equal(matchHomeTheme({PackageType:'River Safari'},'wildlife'),true);assert.equal(matchHomeTheme({PackageType:'Agricultural'},'city'),false);});

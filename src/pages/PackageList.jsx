@@ -1,7 +1,8 @@
 import { useState, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import useCatalog from '../hooks/useCatalog';
 import { filterCatalog, priceLabel } from '../lib/catalog';
+import {parseHomeSearch,matchHomeTheme} from '../lib/home-search';
 import CatalogNotice from '../components/CatalogNotice';
 import PackagePhoto from '../components/PackagePhoto';
 import { PageLoader } from '../components/Spinner';
@@ -11,19 +12,21 @@ import Footer from '../components/Footer';
 export default function PackageList() {
   const {status,data,retry} = useCatalog();
   const packages = data || [];
-  const [search, setSearch]     = useState('');
+  const [params,setParams]=useSearchParams();
+  const trip=parseHomeSearch(params);
+  const [search, setSearch]     = useState(trip.q);
   const [sortBy, setSortBy]     = useState('default');
   const [minPrice, setMinPrice] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
   const [typeFilter, setTypeFilter] = useState('All');
 
-  const displayed = useMemo(() => filterCatalog(packages,{search,sortBy,minPrice,maxPrice,typeFilter}), [packages,search,sortBy,minPrice,maxPrice,typeFilter]);
+  const displayed = useMemo(() => filterCatalog(packages.filter(p=>matchHomeTheme(p,trip.theme)),{search,sortBy,minPrice,maxPrice,typeFilter}), [packages,search,sortBy,minPrice,maxPrice,typeFilter,trip.theme]);
   const invalidRange = minPrice !== '' && maxPrice !== '' && Number(minPrice) > Number(maxPrice);
 
   const types = useMemo(() => ['All', ...new Set(packages.map((p) => p.PackageType).filter(Boolean))], [packages]);
 
-  const clearAll = () => { setSearch(''); setSortBy('default'); setMinPrice(''); setMaxPrice(''); setTypeFilter('All'); };
-  const hasFilters = search || sortBy !== 'default' || minPrice || maxPrice || typeFilter !== 'All';
+  const clearAll = () => { setSearch(''); setSortBy('default'); setMinPrice(''); setMaxPrice(''); setTypeFilter('All'); setParams({}); };
+  const hasFilters = trip.theme || trip.date || trip.travelers>1 || search || sortBy !== 'default' || minPrice || maxPrice || typeFilter !== 'All';
 
   return (
     <div className="min-h-screen flex flex-col bg-white">
@@ -61,6 +64,10 @@ export default function PackageList() {
 
       <main className="flex-1 max-w-7xl mx-auto px-4 py-8 w-full">
 
+        {(trip.theme || trip.date || trip.travelers>1) && <div className="mb-5 rounded-xl bg-amber-50 border border-amber-100 px-5 py-4 text-sm text-amber-900">
+          {trip.theme && <p className="font-bold capitalize">Tour type: {trip.theme}</p>}
+          {(trip.date || trip.travelers>1) && <p>{trip.date ? 'Preferred travel date: '+trip.date+' · ' : ''}{trip.travelers} traveler(s). Dates and group pricing must be confirmed separately. <Link className="underline font-bold" to="/enquiry">Ask about availability</Link></p>}
+        </div>}
         {/* ── Premium Filter Bar ── */}
         <div className="bg-white rounded-3xl shadow-xl shadow-gray-200/60 border border-gray-100 mb-8 overflow-hidden">
           {/* Top row: sort + price + count */}

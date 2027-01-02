@@ -5,6 +5,7 @@ import { DarkModeProvider } from "./context/DarkModeContext";
 import { NotificationProvider } from "./context/NotificationContext";
 import { LanguageProvider } from "./context/LanguageContext";
 import { ProtectedRoute, AdminRoute } from "./components/ProtectedRoute";
+import TravelMotion from "./components/TravelMotion";
 import ScrollToTop from "./components/ScrollToTop";
 import BackToTop from "./components/BackToTop";
 import ScrollProgressBar from "./components/ScrollProgressBar";
@@ -52,6 +53,7 @@ export default function App() {
         <BrowserRouter>
           <ScrollProgressBar />
           <ScrollToTop />
+          <TravelMotion />
           <BackToTop />
           <SessionTimeout />
           <Routes>

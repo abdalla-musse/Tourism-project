@@ -43,7 +43,7 @@ export function TravelFooter(){
 export function TravelPage({children}){return <div className="tr-home tr-page"><TravelHeader/><main>{children}</main><TravelFooter/></div>}
 
 export function PageHero({title,accent,description,image='hero',children,breadcrumb}){
- return <section className={'tp-hero tp-hero-'+image}><div className="tp-wrap">
+ return <section className={'tp-hero tp-hero-'+image}><div className="tm-backdrop" aria-hidden="true"/><div className="tp-wrap">
  <div className="tp-breadcrumb"><Link to="/">Home</Link><span>/</span><span>{breadcrumb}</span></div>
  <h1>{title} {accent&&<span>{accent}</span>}</h1><p className="tp-hero-desc">{description}</p>{children}</div></section>;
 }

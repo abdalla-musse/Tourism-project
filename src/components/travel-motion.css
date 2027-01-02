@@ -1,0 +1,33 @@
+/* Original TMS motion system; all effects are visual, no changes to navigation or API. */
+.tr-home .tm-backdrop{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-2;background:inherit}
+.tr-home .tm-backdrop:before{content:"";position:absolute;inset:-16px -9px -48px;background:inherit;transform:translateY(var(--tm-parallax,0px));scale:1;transform-origin:center;animation:tm-landscape 1500ms cubic-bezier(.16,1,.3,1) both}
+.tr-home .tp-hero,.tr-home .ta-visual{isolation:isolate}
+.tr-home .tp-hero .tm-backdrop,.tr-home .ta-visual .tm-backdrop{z-index:-1}
+@keyframes tm-landscape{from{scale:1.08;opacity:.65}to{scale:1;opacity:1}}
+@keyframes tm-rise{from{opacity:0;translate:0 16px}to{opacity:1;translate:0 0}}
+@keyframes tm-scene{from{opacity:.25;scale:1.045}to{opacity:1;scale:1}}
+@keyframes tm-form{from{opacity:0;translate:0 20px;scale:.98}to{opacity:1;translate:0 0;scale:1}}
+.tr-home .tr-hero-copy>*,
+.tr-home .tp-hero .tp-wrap>*,
+.tr-home .ta-visual-copy>*{animation:tm-rise 660ms cubic-bezier(.16,1,.3,1) backwards}
+.tr-home .tr-hero-copy>:nth-child(2),.tr-home .tp-hero .tp-wrap>:nth-child(2),.tr-home .ta-visual-copy>:nth-child(2){animation-delay:105ms}
+.tr-home .tr-hero-copy>:nth-child(3),.tr-home .tp-hero .tp-wrap>:nth-child(3),.tr-home .ta-visual-copy>:nth-child(3){animation-delay:210ms}
+.tr-home .tr-hero-copy>:nth-child(4),.tr-home .tp-hero .tp-wrap>:nth-child(4){animation-delay:325ms}
+.tr-home .tr-hero-copy>:nth-child(5){animation-delay:440ms}
+.tr-home .ta-form-card{animation:tm-form 680ms cubic-bezier(.16,1,.3,1) 120ms backwards}
+.tr-home .tm-scene{animation:tm-scene 620ms cubic-bezier(.2,.7,.2,1) both}
+.tr-home .tr-button,.tr-home .tr-navy-button,.tr-home .tp-secondary,.tr-home .tr-outline,.tr-home .tp-chip,.tr-home .tr-thumbs button,.tr-home .ta-theme{transition:transform .23s cubic-bezier(.2,.8,.3,1),background-color .24s,box-shadow .24s,border-color .24s,color .24s}
+.tr-home .tr-button svg,.tr-home .tr-navy-button svg,.tr-home .tp-text-link svg,.tr-home .ta-back svg{transition:translate .25s ease}
+.tr-home .tp-card,.tr-home .tp-mini-card,.tr-home .tr-type-card,.tr-home .tp-contact-options a{transition:transform .34s cubic-bezier(.2,.8,.25,1),box-shadow .34s,border-color .34s}
+.tr-home .tp-card-media img,.tr-home .tp-card-media .tr-sprite,.tr-home .tp-about-image img{transition:scale .6s cubic-bezier(.2,.8,.25,1)}
+.tr-home .ta-input,.tr-home .tp-contact-form input,.tr-home .tp-contact-form textarea,.tr-home .tp-search{transition:border-color .2s,box-shadow .2s}
+@media(hover:hover) and (pointer:fine){
+ .tr-home .tr-button:not(:disabled):hover,.tr-home .tr-navy-button:hover{transform:translateY(-3px);box-shadow:0 9px 20px #0b21352b}
+ .tr-home .tr-button:not(:disabled):hover svg,.tr-home .tr-navy-button:hover svg,.tr-home .tp-text-link:hover svg{translate:4px 0}
+ .tr-home .ta-back:hover svg{translate:-3px 0}
+ .tr-home .tp-card:hover,.tr-home .tp-mini-card:hover,.tr-home .tr-type-card:hover,.tr-home .tp-contact-options a:hover{transform:translateY(-5px);box-shadow:0 15px 34px #0b21351c}
+ .tr-home .tp-card:hover .tp-card-media img,.tr-home .tp-card:hover .tr-sprite,.tr-home .tp-about-image:hover img{scale:1.055}
+ .tr-home .tp-chip:hover,.tr-home .tr-thumbs button:hover{transform:translateY(-2px)}
+}
+.tr-home .tr-button:not(:disabled):active,.tr-home .tr-navy-button:active,.tr-home .tp-chip:active{transform:scale(.97)}
+@media(prefers-reduced-motion:reduce){.tr-home *,.tr-home *:before,.tr-home *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.tr-home .tm-backdrop:before{transform:none;scale:1}.tr-home .tr-button:not(:disabled):hover,.tr-home .tp-card:hover,.tr-home .tr-type-card:hover,.tr-home .tp-mini-card:hover{transform:none}}

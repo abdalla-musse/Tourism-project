@@ -31,6 +31,7 @@ export default function Home(){
  const metrics=[[UserGroupIcon,c.travelers,'—'],[MapPinIcon,t.statDestinations,stats.locations],[BriefcaseIcon,t.statTours,stats.packages],[TicketIcon,t.startFrom,stats.lowestPrice===null?'—':priceLabel(stats.lowestPrice)]];
  return <div className="tr-home">
  <section className="tr-hero">
+  <div className="tm-backdrop" aria-hidden="true"/>
   <TravelHeader hero />
   <div className="tr-hero-inner">
    <div className="tr-hero-copy">
@@ -50,7 +51,7 @@ export default function Home(){
  <main>
   <section className="tr-feature" id="featured-destination">
    <div className="tr-feature-media">
-    {playing?<video src="/WhatsApp Video 2026-05-13 at 2.57.22 AM.mp4" controls autoPlay muted playsInline className="tr-feature-video"/>:scene===0?<img src="/home-media/feature.webp" alt="Illustrative camel caravan on an ocean beach at sunset"/>:<span className="tr-feature-picture tr-sprite" style={sprite(THUMBS[scene-1])}/>}
+    {playing?<video src="/WhatsApp Video 2026-05-13 at 2.57.22 AM.mp4" controls autoPlay muted playsInline className="tr-feature-video"/>:scene===0?<img key="scene-0" className="tm-scene" src="/home-media/feature.webp" alt="Illustrative camel caravan on an ocean beach at sunset"/>:<span key={scene} className="tr-feature-picture tr-sprite tm-scene" style={sprite(THUMBS[scene-1])}/>}
     {!playing&&scene===0&&<button className="tr-play" onClick={()=>setPlaying(true)}><PlayCircleIcon/><span>{c.story}<small>Somalia</small></span></button>}
     {playing&&<button className="tr-close-video" onClick={()=>setPlaying(false)} aria-label="Close video"><XMarkIcon/></button>}
    </div>

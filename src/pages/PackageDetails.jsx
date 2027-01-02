@@ -1,6 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { getPackage, createBooking } from '../services/api';
+import { createBooking } from '../services/api';
+import useCatalog from '../hooks/useCatalog';
+import { priceLabel } from '../lib/catalog';
+import CatalogNotice from '../components/CatalogNotice';
+import PackagePhoto from '../components/PackagePhoto';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { PageLoader } from '../components/Spinner';
@@ -12,49 +16,41 @@ export default function PackageDetails() {
   const { user } = useAuth();
   const navigate = useNavigate();
 
-  const [pkg, setPkg] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const {status,data:pkg,retry} = useCatalog(id);
+  const today = new Date().toISOString().slice(0,10);
   const [form, setForm] = useState({ fromdate: '', todate: '', comment: '' });
   const [booking, setBooking] = useState(false);
   const toast = useToast();
 
-  useEffect(() => {
-    getPackage(id)
-      .then((res) => setPkg(res.data.package))
-      .catch(() => toast.error('Package not found'))
-      .finally(() => setLoading(false));
-  }, [id]);  // eslint-disable-line
-
   const handleBook = async (e) => {
     e.preventDefault();
-    if (!user) { navigate('/login'); return; }
+    if (!user) { navigate('/login', {state:{returnTo:`/packages/${encodeURIComponent(id)}`}}); return; }
+    if (booking || pkg.PackagePrice === null) return;
+    if (!form.fromdate || !form.todate || form.fromdate < today || form.todate < form.fromdate) { toast.error('Select valid travel dates.'); return; }
     setBooking(true);
     try {
       await createBooking({
         packageId:       id,
-        PackageName:     pkg.PackageName     || '',
-        PackageLocation: pkg.PackageLocation || '',
-        PackagePrice:    pkg.PackagePrice    || 0,
-        PackageType:     pkg.PackageType     || '',
-        UserEmail:       user.UserEmail      || user.email || '',
-        UserName:        user.UserName       || user.name  || '',
         FromDate:        form.fromdate,
         ToDate:          form.todate,
         Comment:         form.comment,
       });
       toast.success('Booked successfully! We will confirm your booking soon.');
       setForm({ fromdate: '', todate: '', comment: '' });
-    } catch {
-      toast.error('Booking failed. Please try again.');
+    } catch (err) {
+      toast.error(err.response?.status === 503 ? 'Booking service unavailable. Please try again later.' : err.response?.status === 401 ? 'Your session has expired. Please sign in again.' : 'Booking failed. Please check your dates and try again.');
     } finally {
       setBooking(false);
     }
   };
 
-  if (loading) return <PageLoader />;
-  if (!pkg) return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 to-blue-950 text-white text-xl">
-      Package not found
+  if (status !== 'ready' || !pkg) return (
+    <div className="min-h-screen flex flex-col bg-slate-50">
+      <Navbar />
+      <main className="flex-1 w-full max-w-5xl mx-auto px-4 py-20">
+        {status === 'loading' ? <PageLoader /> : <CatalogNotice status={status} retry={retry} detail />}
+      </main>
+      <Footer />
     </div>
   );
 
@@ -66,12 +62,7 @@ export default function PackageDetails() {
 
       {/* Hero image + overlay */}
       <div className="relative h-72 md:h-96 overflow-hidden">
-        <img
-          src={pkg.PackageImage?.startsWith('http') ? pkg.PackageImage : `http://localhost/tms/admin/pacakgeimages/${pkg.PackageImage}`}
-          alt={pkg.PackageName}
-          className="w-full h-full object-cover"
-          onError={(e) => { e.target.src = 'https://placehold.co/1200x400/1e3a5f/white?text=Tour+Package'; }}
-        />
+        <PackagePhoto src={pkg.PackageImage} alt={pkg.PackageName} className="w-full h-full object-cover" eager />
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent" />
         <div className="absolute bottom-6 left-0 right-0 max-w-5xl mx-auto px-4">
           <div className="flex flex-wrap items-end justify-between gap-4">
@@ -89,7 +80,7 @@ export default function PackageDetails() {
               </p>
             </div>
             <div className="bg-green-500 text-white px-6 py-2 rounded-2xl shadow-xl text-xl font-black">
-              $ {pkg.PackagePrice?.toLocaleString()}
+              {priceLabel(pkg.PackagePrice)}
             </div>
           </div>
         </div>
@@ -129,14 +120,6 @@ export default function PackageDetails() {
                   </svg>
                 </div>
                 <div><p className="text-[10px] text-gray-400 font-semibold uppercase">Type</p><p className="font-black text-gray-900 text-sm truncate">{pkg.PackageType}</p></div>
-              </div>
-              <div className="flex items-center gap-3 bg-white border border-gray-100 rounded-2xl px-4 py-3.5 shadow-sm hover:shadow-md transition">
-                <div className="w-10 h-10 bg-gradient-to-br from-yellow-400 to-amber-500 rounded-xl flex items-center justify-center shadow-md shadow-yellow-500/25 shrink-0">
-                  <svg className="w-5 h-5 text-white" viewBox="0 0 20 20" fill="currentColor">
-                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                  </svg>
-                </div>
-                <div><p className="text-[10px] text-gray-400 font-semibold uppercase">Rating</p><p className="font-black text-gray-900 text-sm">4.9 / 5.0</p></div>
               </div>
             </div>
 
@@ -201,11 +184,13 @@ export default function PackageDetails() {
               {/* Price display */}
               <div className="bg-gradient-to-br from-green-50 to-emerald-50 border border-green-100 rounded-2xl p-4 mb-5 text-center">
                 <p className="text-xs text-black font-bold">Package Price</p>
-                <p className="text-3xl font-black text-green-600">$ {pkg.PackagePrice?.toLocaleString()}</p>
+                <p className="text-3xl font-black text-green-600">{priceLabel(pkg.PackagePrice)}</p>
                 <p className="text-xs text-gray-400">per person</p>
               </div>
 
-              {!user ? (
+              {pkg.PackagePrice === null ? (
+                <p role="status" className="rounded-xl bg-amber-50 p-4 text-center text-sm text-amber-900">Booking is unavailable until a package price is confirmed.</p>
+              ) : !user ? (
                 <div className="text-center py-6">
                   <div className="w-14 h-14 bg-blue-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
                     <svg className="w-7 h-7 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -213,7 +198,7 @@ export default function PackageDetails() {
                     </svg>
                   </div>
                   <p className="text-black text-sm mb-4 font-bold">Sign in to book this package</p>
-                  <button onClick={() => navigate('/login')}
+                  <button onClick={() => navigate('/login', {state:{returnTo:`/packages/${encodeURIComponent(id)}`}})}
                     className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white py-3 rounded-xl font-bold hover:from-blue-700 hover:to-indigo-700 transition shadow-lg shadow-blue-500/25">
                     Login to Book
                   </button>
@@ -221,20 +206,20 @@ export default function PackageDetails() {
               ) : (
                 <form onSubmit={handleBook} className="space-y-4">
                   <div>
-                    <label className="block text-xs font-semibold text-gray-600 mb-1.5 uppercase tracking-wide">From Date</label>
-                    <input type="date" required value={form.fromdate}
-                      onChange={(e) => setForm({ ...form, fromdate: e.target.value })}
+                    <label className="block text-xs font-semibold text-gray-600 mb-1.5 uppercase tracking-wide" htmlFor="fromdate">From Date</label>
+                    <input id="fromdate" type="date" min={today} required value={form.fromdate}
+                      onChange={(e) => setForm({ ...form, fromdate: e.target.value, todate: form.todate >= e.target.value ? form.todate : "" })}
                       className={inputCls} />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-gray-600 mb-1.5 uppercase tracking-wide">To Date</label>
-                    <input type="date" required value={form.todate}
+                    <label className="block text-xs font-semibold text-gray-600 mb-1.5 uppercase tracking-wide" htmlFor="todate">To Date</label>
+                    <input id="todate" type="date" min={form.fromdate || today} required value={form.todate}
                       onChange={(e) => setForm({ ...form, todate: e.target.value })}
                       className={inputCls} />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-gray-600 mb-1.5 uppercase tracking-wide">Special Requests</label>
-                    <textarea rows={3} value={form.comment}
+                    <label className="block text-xs font-semibold text-gray-600 mb-1.5 uppercase tracking-wide" htmlFor="comment">Special Requests</label>
+                    <textarea id="comment" maxLength={2000} rows={3} value={form.comment}
                       onChange={(e) => setForm({ ...form, comment: e.target.value })}
                       placeholder="Any dietary needs, accessibility, etc."
                       className={inputCls} />
@@ -245,7 +230,7 @@ export default function PackageDetails() {
                       <><svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" /></svg> Booking...</>
                     ) : 'Confirm Booking →'}
                   </button>
-                  <p className="text-center text-xs text-gray-400">Free cancellation within 24 hours</p>
+                  <p className="text-center text-xs text-gray-400">Your request remains pending until confirmed.</p>
                 </form>
               )}
             </div>

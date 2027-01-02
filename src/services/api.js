@@ -21,9 +21,9 @@ export const uploadImage = (file) => {
 };
 
 // Packages (Firebase)
-export const getPackages = () => api.get('/packages');
+export const getPackages = (config) => api.get('/packages', config);
 export const createPackage = (data) => api.post('/packages', data);
-export const getPackage = (id) => api.get(`/packages/${id}`);
+export const getPackage = (id, config) => api.get(`/packages/${encodeURIComponent(id)}`, config);
 export const updatePackage = (id, data) => api.put(`/packages/${id}`, data);
 export const deletePackage = (id) => api.delete(`/packages/${id}`);
 

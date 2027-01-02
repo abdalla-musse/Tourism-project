@@ -1,18 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { getPackages } from '../services/api';
+import useCatalog from '../hooks/useCatalog';
+import { catalogStats, priceLabel } from '../lib/catalog';
+import CatalogNotice from '../components/CatalogNotice';
+import PackagePhoto from '../components/PackagePhoto';
 import Spinner from '../components/Spinner';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
-
-const STATS = (t) => [
-  { value: '500+', label: t.statTours || 'Tour Packages', target: 500, icon: '🧳' },
-  { value: '120+', label: t.statDestinations || 'Destinations', target: 120, icon: '🌍' },
-  { value: '10K+', label: t.statTravelers || 'Happy Travelers', target: 10000, icon: '😊' },
-  { value: '15+', label: t.statExperience || 'Years Experience', target: 15, icon: '⭐' },
-];
 
 const FEATURES = (t) => [
   {
@@ -28,12 +23,12 @@ const FEATURES = (t) => [
   {
     icon: '🛡️',
     title: t.safeBooking || 'Safe Booking',
-    desc: t.safeBookingDesc || 'Your booking, payment, and personal information stay protected.',
+    desc: 'Sign in to manage your booking requests and travel history.',
   },
   {
     icon: '🎧',
-    title: t.support247 || '24/7 Support',
-    desc: t.support247Desc || 'Friendly support before, during, and after your trip.',
+    title: t.travelSupport || 'Travel Support',
+    desc: t.travelSupportDesc || 'Send your travel questions through our enquiry form.',
   },
 ];
 
@@ -43,83 +38,25 @@ const STEPS = (t) => [
   { n: '03', title: t.enjoyTravel || 'Enjoy Travel', desc: t.enjoyTravelDesc || 'Relax and enjoy a well-organized travel experience.', icon: '✈️' },
 ];
 
-const TESTIMONIALS = [
-  {
-    name: 'Abdullahi Hassan Musse',
-    loc: 'Mogadishu, Somalia',
-    text: 'Everything was organized perfectly. The trip felt premium, smooth, and unforgettable.',
-    initials: 'AH',
-  },
-  {
-    name: 'Ikra Mohamed Gedi',
-    loc: 'Hargeisa, Somaliland',
-    text: 'Great value, clear communication, and beautiful hotels. I would book again.',
-    initials: 'IM',
-  },
-  {
-    name: 'Esmaou Vall',
-    loc: 'Nouakchott, Mauritania',
-    text: 'The support team was always available and made the whole journey easy.',
-    initials: 'EV',
-  },
+const TRAVEL_RESOURCES = [
+  { title: 'Frequently asked questions', text: 'Find answers to common questions before planning your journey.', to: '/faq', label: 'Read FAQs' },
+  { title: 'Plan your trip', text: 'Compare destinations, dates and package details in the catalog.', to: '/packages', label: 'Browse packages' },
+  { title: 'Get travel support', text: 'Ask a question about travel arrangements or a package.', to: '/enquiry', label: 'Send an enquiry' },
 ];
-
-const fallbackImage = 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=900&q=80';
-
-function packageImage(src) {
-  if (!src) return fallbackImage;
-  if (src.startsWith('http')) return src;
-  return `http://localhost/tms/admin/pacakgeimages/${src}`;
-}
 
 export default function Home() {
   const { user } = useAuth();
   const { t } = useLanguage();
-  const [packages, setPackages] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const statsRef = useRef(null);
-  const [counts, setCounts] = useState(STATS(t).map(() => 0));
-
-  useEffect(() => {
-    getPackages()
-      .then((res) => {
-        const all = Array.isArray(res.data) ? res.data : [];
-        setPackages(all.slice(0, 6)); // Show first 6 as featured
-      })
-      .catch(() => setPackages([]))
-      .finally(() => setLoading(false));
-  }, []);
-
-  useEffect(() => {
-    const el = statsRef.current;
-    if (!el) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        observer.disconnect();
-
-        const duration = 1600;
-        const start = performance.now();
-        const targets = STATS(t).map((s) => s.target);
-
-        const tick = (now) => {
-          const progress = Math.min((now - start) / duration, 1);
-          const ease = 1 - Math.pow(1 - progress, 3);
-          setCounts(targets.map((target) => Math.round(target * ease)));
-          if (progress < 1) requestAnimationFrame(tick);
-        };
-
-        requestAnimationFrame(tick);
-      },
-      { threshold: 0.35 }
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  const packageList = useMemo(() => packages, [packages]);
+  const {status,data,retry} = useCatalog();
+  const packages = data || [];
+  const packageList = packages.slice(0,6);
+  const stats = catalogStats(packages);
+  const statsCards = [
+    {label: t.statTours || 'Tour Packages', value: stats.packages, icon:'🧳'},
+    {label: t.statDestinations || 'Destinations', value:stats.locations, icon:'🌍'},
+    {label: t.categories || 'Tour Categories', value:stats.categories, icon:'🗺️'},
+    {label: t.startFrom || 'Starting from', value:stats.lowestPrice===null?'—':priceLabel(stats.lowestPrice), icon:'💰'}
+  ];
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-900">
@@ -177,16 +114,16 @@ export default function Home() {
       </section>
 
       <main className="bg-white">
-        <section ref={statsRef} className="py-16">
+        <section className="py-16" aria-label="Live catalog statistics">
           <div className="mx-auto max-w-7xl px-6">
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {STATS(t).map((stat, i) => (
+              {statsCards.map((stat) => (
                 <div key={stat.label} className="rounded-[1.75rem] border border-slate-100 bg-white p-7 text-center shadow-xl shadow-slate-200/60 transition hover:-translate-y-1 hover:shadow-2xl">
                   <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-3xl">
                     {stat.icon}
                   </div>
                   <p className="text-3xl font-black text-slate-900">
-                    {i === 2 ? `${counts[i].toLocaleString()}+` : `${counts[i]}+`}
+                    {status === "ready" ? stat.value : "—"}
                   </p>
                   <p className="mt-1 font-bold text-slate-500">{stat.label}</p>
                 </div>
@@ -208,35 +145,32 @@ export default function Home() {
               </Link>
             </div>
 
-            {loading ? (
+            {status === "loading" ? (
               <div className="flex justify-center py-20"><Spinner size="lg" /></div>
+            ) : status === "error" ? (
+              <CatalogNotice status={status} retry={retry} />
             ) : packageList.length === 0 ? (
               <div className="rounded-[2rem] border border-dashed border-slate-300 bg-slate-50 p-12 text-center">
-                <p className="text-lg font-bold text-slate-600">No packages found yet.</p>
+                <p className="text-lg font-bold text-slate-600">{t.noPackages || "No packages found yet."}</p>
               </div>
             ) : (
               <div className="grid gap-7 md:grid-cols-2 lg:grid-cols-4">
                 {packageList.map((pkg) => (
                   <article key={pkg.PackageId || pkg.id} className="group overflow-hidden rounded-[2rem] border border-slate-100 bg-white shadow-xl shadow-slate-200/70 transition duration-300 hover:-translate-y-2 hover:shadow-2xl">
                     <div className="relative h-60 overflow-hidden">
-                      <img
-                        src={pkg.PackageImage?.startsWith('http') ? pkg.PackageImage : fallbackImage}
-                        alt={pkg.PackageName}
-                        className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
-                        onError={(e) => { e.currentTarget.src = fallbackImage; }}
-                      />
+                      <PackagePhoto src={pkg.PackageImage} alt={pkg.PackageName} className="h-full w-full object-cover transition duration-700 group-hover:scale-110" />
                       <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/20 to-transparent" />
                       <div className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-xs font-black text-emerald-700 shadow">
                         {pkg.PackageType || 'Tour'}
                       </div>
                       <div className="absolute bottom-4 left-4 right-4">
                         <p className="text-sm font-semibold text-white/75">{t.startFrom}</p>
-                        <p className="text-2xl font-black text-white">$ {Number(pkg.PackagePrice || 0).toLocaleString()}</p>
+                        <p className="text-2xl font-black text-white">{priceLabel(pkg.PackagePrice)}</p>
                       </div>
                     </div>
                     <div className="p-6">
                       <h3 className="line-clamp-1 text-lg font-black text-slate-950">{pkg.PackageName}</h3>
-                      <p className="mt-2 flex items-center gap-2 text-sm font-semibold text-slate-500">📍 {pkg.PackageLocation || 'Destination'}</p>
+                      <p className="mt-2 flex items-center gap-2 text-sm font-semibold text-slate-500">📍 {pkg.PackageLocation || 'Location not specified'}</p>
                       <Link
                         to={`/packages/${pkg.PackageId || pkg.id}`}
                         className="mt-5 inline-flex w-full items-center justify-center rounded-2xl bg-slate-950 px-5 py-3 font-black text-white transition hover:bg-emerald-600"
@@ -294,22 +228,16 @@ export default function Home() {
         <section className="bg-slate-950 py-20 text-white">
           <div className="mx-auto max-w-7xl px-6">
             <div className="mb-12 text-center">
-              <p className="font-black uppercase tracking-[0.25em] text-emerald-400">{t.testimonials}</p>
-              <h2 className="mt-3 text-4xl font-black md:text-5xl">{t.lovedBy}</h2>
+              <p className="font-black uppercase tracking-[0.25em] text-emerald-400">Travel resources</p>
+              <h2 className="mt-3 text-4xl font-black md:text-5xl">Plan with confidence</h2>
             </div>
             <div className="grid gap-7 md:grid-cols-3">
-              {TESTIMONIALS.map((item) => (
-                <div key={item.name} className="rounded-[2rem] border border-white/10 bg-white/10 p-8 backdrop-blur">
-                  <div className="mb-5 text-lg text-amber-300">★★★★★</div>
-                  <p className="leading-8 text-white/80">“{item.text}”</p>
-                  <div className="mt-7 flex items-center gap-4 border-t border-white/10 pt-6">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500 font-black text-white">{item.initials}</div>
-                    <div>
-                      <p className="font-black">{item.name}</p>
-                      <p className="text-sm text-white/55">{item.loc}</p>
-                    </div>
-                  </div>
-                </div>
+              {TRAVEL_RESOURCES.map((item) => (
+                <article key={item.title} className="rounded-[2rem] border border-white/10 bg-white/10 p-8 backdrop-blur">
+                  <h3 className="text-xl font-black">{item.title}</h3>
+                  <p className="mt-3 leading-7 text-white/80">{item.text}</p>
+                  <Link to={item.to} className="mt-6 inline-flex font-bold text-emerald-300 hover:text-white">{item.label} →</Link>
+                </article>
               ))}
             </div>
           </div>

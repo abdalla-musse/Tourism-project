@@ -23,7 +23,8 @@ export const translations = {
     priceLow: 'Price: Low → High', priceHigh: 'Price: High → Low',
     price: 'Price:', category: 'Category:', clear: 'Clear',
     noPackages: 'No packages found yet.',
-    startFrom: 'Starting from',
+    startFrom: 'Starting from', statTours: 'Tour Packages', statDestinations: 'Destinations', categories: 'Tour Categories',
+    catalogUnavailable: 'Packages are temporarily unavailable', catalogRetryMessage: 'We could not load the live catalog. Please try again shortly.', tryAgain: 'Try again', packageNotFound: 'Package not found', packageMissing: 'Browse other destinations.', photoUnavailable: 'Photo unavailable',
   },
   so: {
     dir: 'ltr',
@@ -47,7 +48,8 @@ export const translations = {
     priceLow: 'Qiimaha: Hoose → Sare', priceHigh: 'Qiimaha: Sare → Hoose',
     price: 'Qiimaha:', category: 'Nooca:', clear: 'Nadiifi',
     noPackages: 'Xidmo lama helin.',
-    startFrom: 'Bilaabmaya',
+    startFrom: 'Qiimaha ka bilaabma', statTours: 'Xirmooyinka safarka', statDestinations: 'Goobaha dalxiiska', categories: 'Noocyada safarka',
+    catalogUnavailable: 'Liiska safarrada hadda lama heli karo', catalogRetryMessage: 'Xogta hadda lama soo dejin karin. Fadlan mar kale isku day.', tryAgain: 'Mar kale isku day', packageNotFound: 'Xirmada lama helin', packageMissing: 'Fiiri goobaha kale ee dalxiiska.', photoUnavailable: 'Sawir lama hayo',
   },
   ar: {
     dir: 'rtl',
@@ -71,7 +73,8 @@ export const translations = {
     priceLow: 'السعر: من الأقل', priceHigh: 'السعر: من الأعلى',
     price: 'السعر:', category: 'الفئة:', clear: 'مسح',
     noPackages: 'لا توجد باقات بعد.',
-    startFrom: 'يبدأ من',
+    startFrom: 'يبدأ من', statTours: 'الباقات السياحية', statDestinations: 'الوجهات', categories: 'فئات الرحلات',
+    catalogUnavailable: 'الباقات غير متاحة مؤقتًا', catalogRetryMessage: 'تعذر تحميل الباقات الحالية. يرجى المحاولة مرة أخرى.', tryAgain: 'حاول مرة أخرى', packageNotFound: 'الباقة غير موجودة', packageMissing: 'تصفح الوجهات الأخرى.', photoUnavailable: 'الصورة غير متاحة',
   },
 };
 
@@ -82,12 +85,12 @@ export function LanguageProvider({ children }) {
 
   useEffect(() => {
     localStorage.setItem('tms-lang', lang);
-    const t = translations[lang];
+    const t = translations[lang] || translations.en;
     document.documentElement.dir = t.dir;
     document.documentElement.lang = lang;
   }, [lang]);
 
-  const t = translations[lang];
+  const t = translations[lang] || translations.en;
   return (
     <LanguageContext.Provider value={{ lang, setLang, t }}>
       {children}

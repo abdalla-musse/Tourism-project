@@ -1,48 +1,24 @@
-import { useEffect, useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { getPackages } from '../services/api';
+import useCatalog from '../hooks/useCatalog';
+import { filterCatalog, priceLabel } from '../lib/catalog';
+import CatalogNotice from '../components/CatalogNotice';
+import PackagePhoto from '../components/PackagePhoto';
 import { PageLoader } from '../components/Spinner';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 
 export default function PackageList() {
-  const [packages, setPackages] = useState([]);
+  const {status,data,retry} = useCatalog();
+  const packages = data || [];
   const [search, setSearch]     = useState('');
   const [sortBy, setSortBy]     = useState('default');
   const [minPrice, setMinPrice] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
-  const [loading, setLoading]   = useState(true);
   const [typeFilter, setTypeFilter] = useState('All');
 
-  useEffect(() => {
-    getPackages()
-      .then((res) => {
-        const list = Array.isArray(res.data) ? res.data : [];
-        setPackages(list);
-      })
-      .catch(() => setPackages([]))
-      .finally(() => setLoading(false));
-  }, []);
-
-  const displayed = useMemo(() => {
-    let list = packages;
-    if (search.trim()) {
-      const q = search.toLowerCase();
-      list = list.filter(
-        (p) =>
-          p.PackageName?.toLowerCase().includes(q) ||
-          p.PackageLocation?.toLowerCase().includes(q) ||
-          p.PackageType?.toLowerCase().includes(q)
-      );
-    }
-    if (minPrice !== '') list = list.filter((p) => Number(p.PackagePrice) >= Number(minPrice));
-    if (maxPrice !== '') list = list.filter((p) => Number(p.PackagePrice) <= Number(maxPrice));
-    if (typeFilter !== 'All')    list = list.filter((p) => p.PackageType === typeFilter);
-    if (sortBy === 'price-asc')  list = [...list].sort((a, b) => a.PackagePrice - b.PackagePrice);
-    if (sortBy === 'price-desc') list = [...list].sort((a, b) => b.PackagePrice - a.PackagePrice);
-    if (sortBy === 'name')       list = [...list].sort((a, b) => a.PackageName.localeCompare(b.PackageName));
-    return list;
-  }, [packages, search, sortBy, minPrice, maxPrice, typeFilter]);
+  const displayed = useMemo(() => filterCatalog(packages,{search,sortBy,minPrice,maxPrice,typeFilter}), [packages,search,sortBy,minPrice,maxPrice,typeFilter]);
+  const invalidRange = minPrice !== '' && maxPrice !== '' && Number(minPrice) > Number(maxPrice);
 
   const types = useMemo(() => ['All', ...new Set(packages.map((p) => p.PackageType).filter(Boolean))], [packages]);
 
@@ -60,7 +36,7 @@ export default function PackageList() {
             <svg className="w-4 h-4 text-green-600" fill="currentColor" viewBox="0 0 20 20">
               <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z" />
             </svg>
-            <span className="text-green-700 text-xs font-semibold tracking-wide uppercase">{packages.length} Packages Available</span>
+            <span className="text-green-700 text-xs font-semibold tracking-wide uppercase">{status === "ready" ? `${packages.length} Packages Available` : status === "error" ? "Catalog unavailable" : "Loading packages…"}</span>
           </div>
           <h1 className="text-4xl md:text-5xl font-black text-gray-900 mb-3">Explore Somali Destinations</h1>
           <p className="text-black font-medium text-lg max-w-xl mx-auto mb-8">Discover the beauty of Somalia through our curated regional tour packages</p>
@@ -72,6 +48,7 @@ export default function PackageList() {
               </svg>
               <input
                 type="text"
+                aria-label="Search packages"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search by name, location or type..."
@@ -95,6 +72,7 @@ export default function PackageList() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 7h18M6 12h12M10 17h4" />
               </svg>
               <select
+                aria-label="Sort packages"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
                 className="bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-sm font-semibold text-gray-700 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition cursor-pointer"
@@ -115,13 +93,13 @@ export default function PackageList() {
               </svg>
               <span className="text-sm font-semibold text-gray-600">Price:</span>
               <input
-                type="number" min="0" placeholder="Min $"
+                type="number" min="0" placeholder="Min $" aria-label="Minimum price"
                 value={minPrice} onChange={(e) => setMinPrice(e.target.value)}
                 className="w-24 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-sm font-medium text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition"
               />
               <span className="text-gray-300 font-bold">—</span>
               <input
-                type="number" min="0" placeholder="Max $"
+                type="number" min="0" placeholder="Max $" aria-label="Maximum price"
                 value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)}
                 className="w-24 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-sm font-medium text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition"
               />
@@ -139,7 +117,7 @@ export default function PackageList() {
                 </button>
               )}
               <div className="bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-1.5">
-                <span className="text-emerald-700 font-black text-sm">{displayed.length}</span>
+                <span className="text-emerald-700 font-black text-sm">{status === "ready" ? displayed.length : "—"}</span>
                 <span className="text-emerald-600 text-xs font-semibold ml-1">{displayed.length !== 1 ? 'packages' : 'package'}</span>
               </div>
             </div>
@@ -166,8 +144,12 @@ export default function PackageList() {
           )}
         </div>
 
-        {loading ? (
+        {status === "loading" ? (
           <PageLoader />
+        ) : status === "error" ? (
+          <CatalogNotice status={status} retry={retry} />
+        ) : invalidRange ? (
+          <p role="alert" className="rounded-xl bg-amber-50 p-5 text-amber-900">Minimum price must not exceed maximum price.</p>
         ) : displayed.length === 0 ? (
           <div className="text-center py-24">
             <div className="w-20 h-20 bg-gradient-to-br from-blue-100 to-indigo-100 rounded-2xl flex items-center justify-center mx-auto mb-5">
@@ -176,7 +158,7 @@ export default function PackageList() {
               </svg>
             </div>
             <p className="text-gray-700 text-xl font-bold mb-2">No packages found</p>
-            <p className="text-gray-400 text-sm mb-5">Try adjusting your search or filters.</p>
+            <p className="text-gray-400 text-sm mb-5">{packages.length ? "Try adjusting your search or filters." : "No packages are currently listed."}</p>
             <button onClick={clearAll}
               className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-6 py-2.5 rounded-xl font-semibold text-sm shadow-md shadow-blue-500/25 hover:shadow-lg transition">
               Clear Filters
@@ -188,19 +170,14 @@ export default function PackageList() {
               <div key={pkg.PackageId || pkg.id}
                 className="bg-white rounded-3xl shadow-xl shadow-gray-200/60 border border-gray-100 overflow-hidden hover:shadow-2xl hover:shadow-green-200/50 hover:-translate-y-2 hover:border-green-300 transition-all duration-300 group">
                 <div className="relative overflow-hidden">
-                  <img
-                    src={pkg.PackageImage?.startsWith('http') ? pkg.PackageImage : 'https://placehold.co/600x300?text=Tour'}
-                    alt={pkg.PackageName}
-                    className="w-full h-52 object-cover group-hover:scale-105 transition-transform duration-500"
-                    onError={(e) => { e.target.src = 'https://placehold.co/600x300?text=Tour'; }}
-                  />
+                  <PackagePhoto src={pkg.PackageImage} alt={pkg.PackageName} className="w-full h-52 object-cover group-hover:scale-105 transition-transform duration-500" />
                   <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/60 to-transparent" />
                   <span className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm text-green-700 text-xs font-bold px-3 py-1 rounded-full shadow">
                     {pkg.PackageType}
                   </span>
                   <div className="absolute bottom-3 left-3">
                     <span className="bg-gradient-to-r from-green-500 to-emerald-600 text-white text-sm font-black px-3 py-1 rounded-full shadow-lg">
-                      $ {Number(pkg.PackagePrice).toLocaleString()}
+                      {priceLabel(pkg.PackagePrice)}
                     </span>
                   </div>
                 </div>
@@ -219,7 +196,7 @@ export default function PackageList() {
                     to={`/packages/${pkg.PackageId || pkg.id}`}
                     className="block w-full text-center bg-gradient-to-r from-green-600 to-green-700 text-white py-2.5 rounded-xl font-bold text-sm shadow-md shadow-green-500/25 hover:shadow-lg hover:from-green-700 hover:to-green-800 transition-all duration-200"
                   >
-                    View & Book →
+                    {pkg.PackagePrice === null ? "View Details →" : "View & Book →"}
                   </Link>
                 </div>
               </div>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { loginUser as apiLogin } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import Navbar from '../components/Navbar';
@@ -19,6 +19,7 @@ const EyeIcon = ({ open }) => open ? (
 export default function Login() {
   const { loginUser } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [form, setForm] = useState({ email: '', password: '' });
   const [showPwd, setShowPwd] = useState(false);
   const [error, setError] = useState('');
@@ -30,7 +31,8 @@ export default function Login() {
     try {
       const res = await apiLogin(form);
       loginUser(res.data.user, res.data.token);
-      navigate('/packages');
+      const returnTo = location.state?.returnTo;
+      navigate(typeof returnTo === 'string' && /^\/packages\/[^/?#]+$/.test(returnTo) ? returnTo : '/packages', { replace: true });
     } catch (err) {
       setError(err.response?.data?.error || 'Login failed. Please check your credentials or ensure the server is running.');
     } finally {

@@ -31,7 +31,7 @@ export function NotificationProvider({ children }) {
     const poll = async () => {
       try {
         const res  = await getEnquiries();
-        const data = Array.isArray(res.data) ? res.data : [];
+        const data = Array.isArray(res.data) ? res.data : (res.data.enquiries || []);
         const total = data.length;
 
         setEnquiryCount(total);

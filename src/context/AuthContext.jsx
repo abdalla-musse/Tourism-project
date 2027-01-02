@@ -1,45 +1,30 @@
 import { createContext, useContext, useState, useEffect } from 'react';
-
+import api, { getSession } from '../services/api';
 const AuthContext = createContext(null);
-
+const KEY = 'tms-session-token';
 export function AuthProvider({ children }) {
-  const [user, setUser]   = useState(() => JSON.parse(localStorage.getItem('user') || 'null'));
-  const [admin, setAdmin] = useState(() => JSON.parse(localStorage.getItem('admin') || 'null'));
-  const [token, setToken] = useState(() => localStorage.getItem('token') || '');
-
-  const loginUser = (userData, tok) => {
-    setUser(userData);
-    setToken(tok);
-    localStorage.setItem('user', JSON.stringify(userData));
-    localStorage.setItem('token', tok);
-  };
-
-  const loginAdmin = (adminData, tok) => {
-    setAdmin(adminData);
-    setToken(tok);
-    localStorage.setItem('admin', JSON.stringify(adminData));
-    localStorage.setItem('token', tok);
-  };
-
-  const logoutUser = () => {
-    setUser(null);
-    setToken('');
-    localStorage.removeItem('user');
-    localStorage.removeItem('token');
-  };
-
-  const logoutAdmin = () => {
-    setAdmin(null);
-    setToken('');
-    localStorage.removeItem('admin');
-    localStorage.removeItem('token');
-  };
-
-  return (
-    <AuthContext.Provider value={{ user, admin, token, loginUser, loginAdmin, logoutUser, logoutAdmin }}>
-      {children}
-    </AuthContext.Provider>
-  );
+  const [user,setUser] = useState(null);
+  const [admin,setAdmin] = useState(null);
+  const [token,setToken] = useState('');
+  const [checking,setChecking] = useState(true);
+  const clear = () => { sessionStorage.removeItem(KEY); setUser(null); setAdmin(null); setToken(''); };
+  useEffect(() => {
+    let active = true;
+    for (const key of ['user','admin','token']) localStorage.removeItem(key);
+    const saved = sessionStorage.getItem(KEY);
+    if (saved) getSession().then(({data}) => {
+      if (!active) return;
+      setUser(data.user || null); setAdmin(data.admin || null); setToken(saved);
+    }).catch(()=>{if(active)clear();}).finally(()=>{if(active)setChecking(false);});
+    else setChecking(false);
+    const interceptor = api.interceptors.response.use(r=>r, error=>{
+      if (error.response?.status === 401 && !['/login','/admin/login'].includes(error.config?.url)) clear();
+      return Promise.reject(error);
+    });
+    return ()=>{active=false;api.interceptors.response.eject(interceptor);};
+  },[]);
+  const loginUser = (data,tok)=>{ sessionStorage.setItem(KEY,tok); setUser(data);setAdmin(null);setToken(tok); };
+  const loginAdmin = (data,tok)=>{ sessionStorage.setItem(KEY,tok); setAdmin(data);setUser(null);setToken(tok); };
+  return <AuthContext.Provider value={{user,admin,token,checking,loginUser,loginAdmin,logoutUser:clear,logoutAdmin:clear}}>{children}</AuthContext.Provider>;
 }
-
-export const useAuth = () => useContext(AuthContext);
+export const useAuth = ()=>useContext(AuthContext);

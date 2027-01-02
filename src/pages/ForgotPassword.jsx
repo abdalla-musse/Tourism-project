@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { requestPasswordReset } from '../services/api';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 
@@ -8,10 +9,12 @@ export default function ForgotPassword() {
   const [sent, setSent]     = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    setLoading(true);
-    setTimeout(() => { setSent(true); setLoading(false); }, 1200);
+  const [error, setError] = useState('');
+  const handleSubmit = async (e) => {
+    e.preventDefault(); setLoading(true); setError('');
+    try { await requestPasswordReset(email); setSent(true); }
+    catch { setError('Unable to request a reset. Please try again later.'); }
+    finally { setLoading(false); }
   };
 
   return (
@@ -29,7 +32,7 @@ export default function ForgotPassword() {
               </div>
               <h2 className="text-2xl font-extrabold text-gray-900 mb-2">Check your inbox</h2>
               <p className="text-gray-500 text-sm mb-2">
-                We sent a password reset link to
+                If an account exists, a password reset link has been requested for
               </p>
               <p className="font-semibold text-blue-600 mb-6">{email}</p>
               <p className="text-xs text-gray-400 mb-8">Didn't receive it? Check your spam folder or try again.</p>
@@ -59,6 +62,7 @@ export default function ForgotPassword() {
 
               <div className="bg-white rounded-3xl shadow-xl shadow-gray-200/60 p-8 border border-gray-100">
                 <form onSubmit={handleSubmit} className="space-y-5">
+                  {error && <p role="alert" className="text-red-600 text-sm">{error}</p>}
                   <div>
                     <label className="block text-xs font-semibold text-gray-600 mb-1.5 uppercase tracking-wide">Email Address</label>
                     <div className="relative">

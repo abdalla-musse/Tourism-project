@@ -2,8 +2,15 @@
 import axios from 'axios';
 
 // Point to your Firebase backend
-const BASE = 'http://localhost:5050/api';
-const api = axios.create({ baseURL: BASE });
+const BASE = '/api';
+const api = axios.create({ baseURL: BASE, timeout: 20000 });
+api.interceptors.request.use(config => {
+  const token = sessionStorage.getItem('tms-session-token');
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
+export const getSession = () => api.get('/me');
+export const requestPasswordReset = email => api.post('/forgot-password', { email });
 
 
 // Image Upload

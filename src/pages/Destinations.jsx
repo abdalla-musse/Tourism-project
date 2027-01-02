@@ -1,16 +1,20 @@
 import {useState} from 'react';
 import {Link} from 'react-router-dom';
-import {MapPinIcon,ArrowRightIcon,MagnifyingGlassIcon} from '@heroicons/react/24/outline';
+import {MapPinIcon,ArrowRightIcon,MagnifyingGlassIcon,GlobeAltIcon} from '@heroicons/react/24/outline';
 import {TravelPage,PageHero} from '../components/TravelShell';
-const GUIDE=[
- ['Mogadishu','Banadir','City & coast',4],['Berbera','Saaxil','Coast & heritage',1],['Hargeisa','Woqooyi Galbeed','Heritage & culture',2],['Kismayo','Lower Juba','Coast & nature',1],['Bosaso','Bari','Coast & city',4],['Borama','Awdal','Nature & landscapes',0],['Garowe','Nugal','Culture & city',5],['Beledweyne','Hiran','River & nature',3],['Baidoa','Bay','Culture & agriculture',0]
-];
-const POS=['0% 0%','50% 0%','100% 0%','0% 100%','50% 100%','100% 100%'];
+import {GUIDE,REGIONS,WORLD_POS,countryList,filterDestinations} from '../lib/world-guide';
+import './world-guide.css';
 export default function Destinations(){
- const [q,setQ]=useState('');const shown=GUIDE.filter(d=>d.slice(0,3).join(' ').toLowerCase().includes(q.trim().toLowerCase()));
- return <TravelPage><PageHero title="Discover" accent="Somalia." description="From ocean coastlines to historic cities and inland landscapes, find inspiration for your next journey." image="destinations" breadcrumb="Destinations"><Link className="tr-button" to="/packages">Browse tours <ArrowRightIcon/></Link></PageHero>
- <section className="tp-wrap tp-section"><div className="tp-heading-row"><div><h2>Destination guide</h2><p className="tp-muted">Explore a curated reference guide to Somali destinations. Images are thematic illustrations; available tours are checked separately.</p></div><label className="tp-inline-search"><MagnifyingGlassIcon/><input value={q} onChange={e=>setQ(e.target.value)} placeholder="Find a destination" aria-label="Find a destination"/></label></div>
- <div className="tp-card-grid">{shown.map(([name,region,style,n])=><article className="tp-card tp-destination-card" key={name}><div className="tp-card-media"><span className="tr-sprite" style={{backgroundPosition:POS[n]}}/><div className="tp-destination-gradient"/><div className="tp-destination-title"><span><MapPinIcon/>{region}</span><h3>{name}</h3></div></div><div className="tp-card-body"><p className="tp-muted">{style}</p><Link className="tp-text-link" to={'/packages?q='+encodeURIComponent(name)}>Find tours <ArrowRightIcon/></Link></div></article>)}</div>
- {!shown.length&&<div className="tp-empty"><h3>No destinations found</h3><p>Try another destination name or region.</p><button className="tr-button" onClick={()=>setQ('')}>Clear search</button></div>}
- </section><section className="tp-wrap tp-bottom-cta"><div><h2>Not sure where to start?</h2><p>Tell us your preferred destination or travel style.</p></div><Link className="tr-button" to="/contact">Plan your journey <ArrowRightIcon/></Link></section></TravelPage>;
+ const [q,setQ]=useState('');const [region,setRegion]=useState('');const [country,setCountry]=useState('');
+ const shown=filterDestinations({q,region,country});
+ const chooseRegion=value=>{setRegion(value);setCountry('');setQ('');};
+ return <TravelPage><PageHero title="Discover" accent="the world." description="Explore iconic cities, beautiful coasts, ancient heritage and natural wonders across six continents." image="destinations" breadcrumb="Destinations"><Link className="tr-button" to="/packages">Browse tours <ArrowRightIcon/></Link></PageHero>
+ <section className="tp-wrap tp-section"><div className="tp-heading-row"><div><h2>Explore by region</h2><p className="tp-muted">Choose a region to discover destinations. Images are editorial travel illustrations.</p></div></div>
+ <div className="world-region-grid">{REGIONS.map(r=><button type="button" className={'tr-type-card world-region '+(region===r.name?'world-selected':'')} aria-pressed={region===r.name} key={r.name} onClick={()=>chooseRegion(region===r.name?'':r.name)}><span className="world-sprite" style={{backgroundPosition:WORLD_POS[r.image]}}/><span className="tr-type-overlay"/><span className="tr-type-label"><GlobeAltIcon/>{r.name}<ArrowRightIcon/></span></button>)}</div>
+ </section>
+ <section className="tp-wrap tp-section world-guide-list"><div className="tp-heading-row"><div><h2>{region||'All destinations'}</h2><p className="tp-muted">{shown.length} destinations in this reference guide · live tour availability checked separately.</p></div></div>
+ <div className="tp-filterbar world-filters"><label className="tp-inline-search"><MagnifyingGlassIcon/><input value={q} onChange={e=>setQ(e.target.value)} placeholder="Search city or country" aria-label="Find a destination"/></label><label>Region<select aria-label="Region" value={region} onChange={e=>chooseRegion(e.target.value)}><option value="">All regions</option>{REGIONS.map(r=><option key={r.name}>{r.name}</option>)}</select></label><label>Country<select aria-label="Country" value={country} onChange={e=>setCountry(e.target.value)}><option value="">All countries</option>{countryList(region).map(c=><option key={c}>{c}</option>)}</select></label><button className="tp-reset" onClick={()=>chooseRegion('')}>Clear filters</button></div>
+ <div className="world-place-grid">{shown.map(([name,country,region,style])=><article className="tp-card world-place" key={name+country}><span className="tp-feature-icon"><MapPinIcon/></span><div><h3>{name}</h3><p>{country} · {region}</p><small>{style}</small></div><Link aria-label={'Find tours in '+name} className="tp-text-link" to={'/packages?q='+encodeURIComponent(name)}>Tours <ArrowRightIcon/></Link></article>)}</div>
+ {!shown.length&&<div className="tp-empty"><h3>No destinations found</h3><p>Try another destination name, country or region.</p><button className="tr-button" onClick={()=>chooseRegion('')}>Clear search</button></div>}
+ </section><section className="tp-wrap tp-bottom-cta"><div><h2>Not sure where to start?</h2><p>Tell us your preferred destination anywhere in the world.</p></div><Link className="tr-button" to="/contact">Plan your journey <ArrowRightIcon/></Link></section></TravelPage>;
 }

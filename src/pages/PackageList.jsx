@@ -18,8 +18,8 @@ export default function PackageList(){
  const invalidRange=minPrice!==''&&maxPrice!==''&&Number(minPrice)>Number(maxPrice);
  const clear=()=>{setSearch('');setSortBy('default');setMinPrice('');setMaxPrice('');setTypeFilter('All');setParams({})};
  const themeChange=theme=>{const next=new URLSearchParams(params);if(theme)next.set('theme',theme);else next.delete('theme');setParams(next);};
- return <TravelPage><PageHero title="Find your next" accent="adventure." description="Explore tour packages by destination, travel style and budget." image="tours" breadcrumb="Tours">
- <label className="tp-search"><MagnifyingGlassIcon/><input id="tour-search" type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search by destination, name or tour type" aria-label="Search packages"/></label>
+ return <TravelPage><PageHero title="Find your next" accent="adventure." description="Explore international tour packages by city, country, travel style and budget." image="tours" breadcrumb="Tours">
+ <label className="tp-search"><MagnifyingGlassIcon/><input id="tour-search" type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search by city, country, name or tour type" aria-label="Search packages"/></label>
  </PageHero>
  <section className="tp-wrap tp-section">
  <div className="tp-heading-row"><div><h2>Explore tour packages</h2><p className="tp-muted">{status==='ready'?`${filtered.length} matching packages`:status==='loading'?'Checking the live catalog…':'Live catalog temporarily unavailable'}</p></div><Link className="tp-text-link" to="/destinations">Destination guide <ArrowRightIcon/></Link></div>

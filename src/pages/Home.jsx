@@ -5,13 +5,15 @@ import {useLanguage} from '../context/LanguageContext';
 import useCatalog from '../hooks/useCatalog';
 import {catalogStats,priceLabel} from '../lib/catalog';
 import './home-redesign.css';
+import './world-guide.css';
+import {REGIONS,WORLD_POS} from '../lib/world-guide';
 import {COPY} from '../components/travel-copy';
 import {TravelHeader,TravelFooter} from '../components/TravelShell';
 
 const TYPES=['adventure','beach','heritage','wildlife','city','custom'];
 const TYPE_ICONS=[ArrowTrendingUpIcon,SunIcon,BuildingOffice2Icon,CameraIcon,MapPinIcon,MapIcon];
 const STYLE_POS=['0% 0%','50% 0%','100% 0%','0% 100%','50% 100%','100% 100%'];
-const THUMBS=[1,2,5];
+const SCENES=[...REGIONS.map(r=>({label:r.feature,image:r.image})),{label:'Somalia',image:null}];
 const sprite=(n)=>({backgroundPosition:STYLE_POS[n]});
 
 export default function Home(){
@@ -26,7 +28,7 @@ export default function Home(){
  const [scene,setScene]=useState(0);
  const [playing,setPlaying]=useState(false);
  const search=(e)=>{e.preventDefault();const params=new URLSearchParams();if(destination.trim())params.set('q',destination.trim());if(date)params.set('date',date);if(travelers!=='1')params.set('travelers',travelers);navigate('/packages'+(params.size?'?'+params:''));};
- const nextScene=(direction)=>{setPlaying(false);setScene(s=>(s+direction+4)%4);};
+ const nextScene=(direction)=>{setPlaying(false);setScene(s=>(s+direction+SCENES.length)%SCENES.length);};
  const changeScene=(s)=>{setPlaying(false);setScene(s);};
  const metrics=[[UserGroupIcon,c.travelers,'—'],[MapPinIcon,t.statDestinations,stats.locations],[BriefcaseIcon,t.statTours,stats.packages],[TicketIcon,t.startFrom,stats.lowestPrice===null?'—':priceLabel(stats.lowestPrice)]];
  return <div className="tr-home">
@@ -51,8 +53,9 @@ export default function Home(){
  <main>
   <section className="tr-feature" id="featured-destination">
    <div className="tr-feature-media">
-    {playing?<video src="/WhatsApp Video 2026-05-13 at 2.57.22 AM.mp4" controls autoPlay muted playsInline className="tr-feature-video"/>:scene===0?<img key="scene-0" className="tm-scene" src="/home-media/feature.webp" alt="Illustrative camel caravan on an ocean beach at sunset"/>:<span key={scene} className="tr-feature-picture tr-sprite tm-scene" style={sprite(THUMBS[scene-1])}/>}
-    {!playing&&scene===0&&<button className="tr-play" onClick={()=>setPlaying(true)}><PlayCircleIcon/><span>{c.story}<small>Somalia</small></span></button>}
+    {playing?<video src="/WhatsApp Video 2026-05-13 at 2.57.22 AM.mp4" controls autoPlay muted playsInline className="tr-feature-video"/>:SCENES[scene].image===null?<img key="somalia" className="tm-scene" src="/home-media/feature.webp" alt="Illustrative camel caravan on an ocean beach at sunset"/>:<span key={scene} className="world-sprite tm-scene" role="img" aria-label={'Editorial illustration: '+SCENES[scene].label} style={{backgroundPosition:WORLD_POS[SCENES[scene].image]}}/>}
+    {!playing&&SCENES[scene].image===null&&<button className="tr-play" onClick={()=>setPlaying(true)}><PlayCircleIcon/><span>{c.story}<small>Somalia</small></span></button>}
+    {!playing&&SCENES[scene].image!==null&&<span className="world-feature-label"><MapPinIcon/>{SCENES[scene].label}</span>}
     {playing&&<button className="tr-close-video" onClick={()=>setPlaying(false)} aria-label="Close video"><XMarkIcon/></button>}
    </div>
    <div className="tr-feature-copy">
@@ -64,8 +67,7 @@ export default function Home(){
    </div>
    <div className="tr-thumbs">
     <button onClick={()=>nextScene(-1)} aria-label="Previous image"><ChevronUpIcon/></button>
-    <button className={scene===0?'tr-selected':''} onClick={()=>changeScene(0)} aria-label="Camel caravan"><img src="/home-media/feature.webp" alt=""/></button>
-    {THUMBS.map((n,i)=><button className={scene===i+1?'tr-selected':''} key={n} onClick={()=>changeScene(i+1)} aria-label={c.category[n]}><span className="tr-sprite" style={sprite(n)}/></button>)}
+    {SCENES.map((item,i)=>({item,i})).slice(scene<4?0:3,scene<4?4:7).map(({item,i})=><button className={scene===i?'tr-selected':''} key={item.label} onClick={()=>changeScene(i)} aria-label={item.label} aria-pressed={scene===i}>{item.image===null?<img src="/home-media/feature.webp" alt=""/>:<span className="world-sprite" style={{backgroundPosition:WORLD_POS[item.image]}}/>}</button>)}
     <button onClick={()=>nextScene(1)} aria-label="Next image"><ChevronDownIcon/></button>
    </div>
   </section>

@@ -7,49 +7,49 @@ const FAQS = [
     category: 'Booking',
     icon: 'fa-solid fa-suitcase-rolling',
     q: 'How do I book a tour?',
-    a: 'Browse our packages, select your favorite, and follow the simple booking steps. You can pay securely online and receive instant confirmation.',
+    a: 'Browse available packages, sign in, select dates, and submit a booking request. Confirmation depends on availability.',
   },
   {
     category: 'Booking',
     icon: 'fa-solid fa-calendar-xmark',
     q: 'Can I cancel my booking?',
-    a: 'Yes! We offer free cancellation on most packages up to 48 hours before departure. See individual package details for specific cancellation policies.',
+    a: 'Contact the travel team about your booking and applicable cancellation terms.',
   },
   {
     category: 'Payment',
     icon: 'fa-solid fa-shield-halved',
     q: 'Is my payment secure?',
-    a: 'Absolutely. All payments are processed securely using industry-standard 256-bit SSL encryption. We never store your card details.',
+    a: 'Contact the travel team to confirm payment arrangements before making a payment. Online payment availability has not been confirmed.',
   },
   {
     category: 'Support',
     icon: 'fa-solid fa-headset',
     q: 'How do I contact support?',
-    a: 'You can reach our support team 24/7 via the Enquiry page, by email at support@tms.com, or by calling +123 456 7890.',
+    a: 'Use the Contact page or sign in to submit an account support ticket.',
   },
   {
     category: 'Booking',
     icon: 'fa-solid fa-people-group',
     q: 'Can I book for a group?',
-    a: 'Yes! We offer special group rates for 10+ travelers. Contact us through the Enquiry page and our team will prepare a custom package for your group.',
+    a: 'Send an enquiry for group travel. Group pricing and availability must be confirmed separately.',
   },
   {
     category: 'Payment',
     icon: 'fa-solid fa-credit-card',
     q: 'What payment methods are accepted?',
-    a: 'We accept all major credit/debit cards (Visa, Mastercard, Amex), PayPal, and bank transfers for large bookings.',
+    a: 'Ask about available payment methods for your selected package before booking.',
   },
   {
     category: 'Tours',
     icon: 'fa-solid fa-map-location-dot',
     q: 'What destinations do you cover?',
-    a: 'We specialize in Somali regional tour packages covering all major states including Banadir, Puntland, Somaliland, Jubaland, and more.',
+    a: 'Our destination guide covers six continents, including Somalia. Check the live tour catalog for currently available packages and contact us about other destinations.',
   },
   {
     category: 'Tours',
     icon: 'fa-solid fa-user-tie',
     q: 'Are the tours guided?',
-    a: 'Most of our packages include experienced local guides. Package details will always specify whether a guide is included or optional.',
+    a: 'Check the package details or contact us to confirm whether a guide is included.',
   },
 ];
 
@@ -151,3 +151,4 @@ export default function FAQ() {
     </div>
   );
 }
+

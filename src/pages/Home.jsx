@@ -8,6 +8,7 @@ import './home-tour-only.css';
 import {COPY} from '../components/travel-copy';
 import {TravelHeader,TravelFooter} from '../components/TravelShell';
 import HomeContent from '../components/HomeContent';
+import {ResourceCards} from './TravelTools';
 
 const TYPES=['adventure','beach','heritage','wildlife','city','custom'];
 const TYPE_ICONS=[ArrowTrendingUpIcon,SunIcon,BuildingOffice2Icon,CameraIcon,MapPinIcon,MapIcon];
@@ -39,6 +40,7 @@ export default function Home(){
   </section>
   <section className="tr-metrics tr-metrics-three" aria-label="Live catalog statistics">{metrics.map(([Icon,label,value])=><div key={label}><Icon/><span><b>{status==='ready'?value:'—'}</b><small>{label}</small></span></div>)}<Link to="/enquiry"><ChatBubbleLeftRightIcon/><span><b>{c.help}</b><small>{c.support}</small></span></Link></section>
   <HomeContent lang={lang}/>
+  <ResourceCards lang={lang}/>
  </main>
  <TravelFooter />
  </div>;

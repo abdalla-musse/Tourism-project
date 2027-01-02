@@ -5,6 +5,7 @@ import {useAuth} from '../context/AuthContext';
 import {useLanguage} from '../context/LanguageContext';
 import {useDarkMode} from '../context/DarkModeContext';
 import {COPY} from './travel-copy';
+import {copy as resourceCopy,routes as resourceRoutes} from '../pages/travel-tools-copy';
 import '../pages/home-redesign.css';
 import '../pages/travel-pages.css';
 
@@ -37,7 +38,7 @@ export function TravelHeader({hero=false}){
 
 export function TravelFooter(){
  const {t,lang}=useLanguage();const c=COPY[lang]||COPY.en;
- return <footer className="tr-footer"><div className="tr-footer-grid"><div><Brand/><p>{c.subtitle}</p><small className="tr-credit">{c.illustration}</small></div><div><h3>{c.quick}</h3><Link to="/">{t.home}</Link><Link to="/packages">{t.tours}</Link><Link to="/about">{t.about}</Link><Link to="/contact">{c.contact}</Link></div><div><h3>{c.support}</h3><Link to="/faq">{t.faq}</Link><Link to="/contact">{t.enquiry}</Link><Link to="/issue-tickets">{c.help}</Link></div><div><h3>{c.plan}</h3><p>{c.description}</p><Link className="tr-button tr-footer-cta" to="/contact">{c.help}<ArrowRightIcon/></Link></div></div><div className="tr-footer-bottom"><span>© {new Date().getFullYear()} TMS — Tourism Management System</span><div><Link to="/privacy">{t.privacy}</Link><Link to="/terms">{t.terms}</Link></div></div></footer>;
+ return <footer className="tr-footer"><div className="tr-footer-grid"><div><Brand/><p>{c.subtitle}</p><small className="tr-credit">{c.illustration}</small></div><div><h3>{c.quick}</h3><Link to="/">{t.home}</Link><Link to="/packages">{t.tours}</Link><Link to="/about">{t.about}</Link><Link to="/contact">{c.contact}</Link></div><div><h3>{c.support}</h3><Link to="/faq">{t.faq}</Link><Link to="/contact">{t.enquiry}</Link><Link to="/issue-tickets">{c.help}</Link></div><div><h3>{(resourceCopy[lang]||resourceCopy.en).title}</h3>{resourceRoutes.map((path,i)=><Link key={path} to={path}>{(resourceCopy[lang]||resourceCopy.en).pages[i][0]}</Link>)}</div></div><div className="tr-footer-bottom"><span>© {new Date().getFullYear()} TMS — Tourism Management System</span><div><Link to="/privacy">{t.privacy}</Link><Link to="/terms">{t.terms}</Link></div></div></footer>;
 }
 
 export function TravelPage({children}){return <div className="tr-home tr-page"><TravelHeader/><main>{children}</main><TravelFooter/></div>}

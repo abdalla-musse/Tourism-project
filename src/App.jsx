@@ -13,6 +13,7 @@ import SessionTimeout from "./components/SessionTimeout";
 
 
 import Home            from "./pages/Home";
+import TravelTools from "./pages/TravelTools";
 import PackageList     from "./pages/PackageList";
 import PackageDetails  from "./pages/PackageDetails";
 import Login           from "./pages/Login";
@@ -58,6 +59,11 @@ export default function App() {
           <Routes>
             <Route path="/"               element={<Home />} />
             <Route path="/packages"       element={<PackageList />} />
+            <Route path="/travel-guide" element={<TravelTools key="travel-guide" index={0} />} />
+            <Route path="/trip-planner" element={<TravelTools key="trip-planner" index={1} />} />
+            <Route path="/packing-checklist" element={<TravelTools key="packing-checklist" index={2} />} />
+            <Route path="/trip-budget" element={<TravelTools key="trip-budget" index={3} />} />
+            <Route path="/booking-guide" element={<TravelTools key="booking-guide" index={4} />} />
             <Route path="/destinations"   element={<Navigate to="/packages" replace />} />
             <Route path="/packages/:id"   element={<PackageDetails />} />
             <Route path="/login"          element={<Login />} />

@@ -4,18 +4,21 @@ const admin = require('firebase-admin');
 const multer = require('multer');
 const { randomUUID } = require('node:crypto');
 
+const { resolveFirebaseConfig } = require('./firebase-config');
+let config;
+let firebaseApp;
 try {
-  if (!admin.apps.length && process.env.FIREBASE_SERVICE_ACCOUNT) {
-    const credentials = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
-    admin.initializeApp({
-      credential: admin.credential.cert(credentials),
-      storageBucket: process.env.FIREBASE_STORAGE_BUCKET
-    });
-  }
-} catch { console.error('Firebase initialization failed; check server configuration'); }
+  config = resolveFirebaseConfig(process.env);
+  if (admin.apps.length) throw Error('Unexpected existing Firebase app');
+  firebaseApp = admin.initializeApp({
+    credential: admin.credential.cert(config.credentials),
+    projectId: config.projectId,
+    ...(config.storageBucket ? { storageBucket: config.storageBucket } : {})
+  });
+} catch { console.error('Firebase initialization blocked; check isolated server configuration'); }
 
-const db = admin.apps.length ? admin.firestore() : null;
-const auth = admin.apps.length ? admin.auth() : null;
+const db = firebaseApp ? admin.firestore(firebaseApp) : null;
+const auth = firebaseApp ? admin.auth(firebaseApp) : null;
 const app = express();
 app.disable('x-powered-by');
 app.use(express.json({ limit: '64kb' }));
@@ -69,8 +72,8 @@ const packageData = (b) => {
 };
 
 async function identityRequest(action, body) {
-  if (!process.env.FIREBASE_API_KEY) throw fail(503, 'Authentication not configured');
-  const response = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:' + action + '?key=' + encodeURIComponent(process.env.FIREBASE_API_KEY), {
+  if (!config?.apiKey) throw fail(503, 'Authentication not configured');
+  const response = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:' + action + '?key=' + encodeURIComponent(config.apiKey), {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(10000)
   });
   const data = await response.json();
@@ -93,8 +96,8 @@ async function login(req, res, requireAdmin) {
   res.json({ token: credentials.idToken, ...(requireAdmin ? { admin: { username: e, UserEmail: e, UserId: identity.uid } } : { user: { UserId: identity.uid, UserEmail: e, UserName: name } }) });
 }
 app.get('/api/health', guard(async (_req, res) => {
-  if (!db || !auth || !process.env.FIREBASE_API_KEY) return res.status(503).json({ status: 'unavailable', firebase: false });
-  try { await db.doc('_health/probe').get(); res.json({ status: 'ok', firebase: true }); }
+  if (!db || !auth || !config?.apiKey) return res.status(503).json({ status: 'unavailable', firebase: false });
+  try { await db.doc('_health/probe').get(); res.json({ status: 'ok', firebase: true, authConfigured: true }); }
   catch { res.status(503).json({ status: 'unavailable', firebase: false }); }
 }));
 app.use('/api', ready);
@@ -153,8 +156,8 @@ app.post('/api/upload', signedIn, adminOnly, upload.single('image'), guard(async
   const png = f?.mimetype === 'image/png' && b?.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]));
   const webp = f?.mimetype === 'image/webp' && b?.subarray(0,4).toString() === 'RIFF' && b?.subarray(8,12).toString() === 'WEBP';
   if (!jpeg && !png && !webp) throw fail(400, 'Upload a JPEG, PNG or WebP image');
-  if (!process.env.FIREBASE_STORAGE_BUCKET) throw fail(503, 'Storage not configured');
-  const bucket = admin.storage().bucket();
+  if (!config?.storageBucket) throw fail(503, 'Storage not configured');
+  const bucket = admin.storage(firebaseApp).bucket();
   const filename = 'uploads/' + randomUUID() + (jpeg ? '.jpg' : png ? '.png' : '.webp');
   await bucket.file(filename).save(b, { resumable: false, metadata: { contentType: f.mimetype }, public: true });
   res.json({ url: 'https://storage.googleapis.com/' + bucket.name + '/' + filename, filename });
@@ -253,3 +256,4 @@ app.use((err,_req,res,_next)=>{
 });
 module.exports = app;
 if (require.main === module && process.env.NODE_ENV !== 'production') app.listen(Number(process.env.PORT)||5050);
+

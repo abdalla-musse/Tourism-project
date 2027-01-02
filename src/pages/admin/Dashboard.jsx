@@ -167,8 +167,8 @@ export default function Dashboard() {
           <div className="relative px-8 py-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div className="animate-fade-in">
               <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-4 py-1.5 mb-3">
-                <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-                <span className="text-white/80 text-xs font-semibold">Live Firebase Connection</span>
+                <div className={`w-2 h-2 rounded-full ${loading ? "bg-amber-400 animate-pulse" : error ? "bg-red-400" : "bg-green-400"}`} />
+                <span className="text-white/80 text-xs font-semibold">{loading ? "Checking connection..." : error ? "Connection unavailable" : "Live Firebase Connection"}</span>
               </div>
               <h1 className="text-3xl md:text-4xl font-black text-white tracking-tight">Admin Dashboard</h1>
               <p className="text-indigo-200 text-sm mt-1">Tourism Management System</p>
@@ -190,7 +190,7 @@ export default function Dashboard() {
           <div className="flex flex-col items-center justify-center py-36 text-center px-6">
             <ExclamationTriangleIcon className="w-16 h-16 text-red-400 mb-4" />
             <h2 className="text-2xl font-black text-red-500 mb-2">Cannot connect to Firebase</h2>
-            <p className="text-gray-400 text-sm">Make sure the backend is running on port 5050, then refresh.</p>
+            <p className="text-gray-400 text-sm">The service could not load live data. Check the backend configuration and try again.</p>
           </div>
         ) : (
           <div className="p-6 md:p-8 space-y-6">

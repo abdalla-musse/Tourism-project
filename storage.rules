@@ -1,0 +1,9 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // No direct client uploads. Server-side IAM governs package images.
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

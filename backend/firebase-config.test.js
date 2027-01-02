@@ -1,0 +1,17 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { resolveFirebaseConfig } = require('./firebase-config');
+const account = project => JSON.stringify({type:'service_account', project_id:project,client_email:'test@example.invalid',private_key:'-----BEGIN PRIVATE KEY----- TEST ONLY'});
+const prod = {FIREBASE_PROJECT_ID:'tourism-prod',FIREBASE_SERVICE_ACCOUNT:account('tourism-prod'),FIREBASE_API_KEY:'fake',FIREBASE_STORAGE_BUCKET:'prod-bucket'};
+const preview = {...prod,VERCEL:'1',VERCEL_ENV:'preview',PREVIEW_FIREBASE_PROJECT_ID:'tourism-preview',PREVIEW_FIREBASE_SERVICE_ACCOUNT:account('tourism-preview'),PREVIEW_FIREBASE_API_KEY:'fake-preview',PREVIEW_FIREBASE_STORAGE_BUCKET:'preview-bucket'};
+test('production configuration matches project',()=>assert.equal(resolveFirebaseConfig({...prod,VERCEL_ENV:'production'}).projectId,'tourism-prod'));
+test('preview must not fall back to shared production secret',()=>assert.throws(()=>resolveFirebaseConfig({...prod,VERCEL_ENV:'preview'})));
+test('preview receives only separately configured credentials',()=>assert.equal(resolveFirebaseConfig(preview).apiKey,'fake-preview'));
+test('preview rejects same project',()=>assert.throws(()=>resolveFirebaseConfig({...preview,PREVIEW_FIREBASE_PROJECT_ID:'tourism-prod',PREVIEW_FIREBASE_SERVICE_ACCOUNT:account('tourism-prod')})));
+test('preview rejects missing production project identifier',()=>assert.throws(()=>resolveFirebaseConfig({...preview,FIREBASE_PROJECT_ID:''})));
+test('preview rejects same bucket',()=>assert.throws(()=>resolveFirebaseConfig({...preview,PREVIEW_FIREBASE_STORAGE_BUCKET:'prod-bucket'})));
+test('preview rejects mismatched credential project',()=>assert.throws(()=>resolveFirebaseConfig({...preview,PREVIEW_FIREBASE_SERVICE_ACCOUNT:account('tourism-prod')})));
+test('missing key prevents any Firebase initialization',()=>assert.throws(()=>resolveFirebaseConfig({...prod,FIREBASE_API_KEY:''})));
+test('malformed service account is rejected',()=>assert.throws(()=>resolveFirebaseConfig({...prod,FIREBASE_SERVICE_ACCOUNT:'not-json'})));
+test('unknown Vercel environment fails closed',()=>assert.throws(()=>resolveFirebaseConfig({...prod,VERCEL:'1'})));
+test('hosted emulator settings are rejected',()=>assert.throws(()=>resolveFirebaseConfig({...preview,FIREBASE_AUTH_EMULATOR_HOST:'127.0.0.1:9099'})));

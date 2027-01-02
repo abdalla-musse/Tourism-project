@@ -16,11 +16,11 @@ function harness(configured=true) {
   })};
   const auth = {verifyIdToken:async(t,revoked)=>{assert.equal(revoked,true); if(t==='bad')throw Error();return {uid:'user-1',email:'test@example.com',admin:t==='admin'};}};
   const firestore=()=>db;firestore.FieldValue={serverTimestamp:()=>0};
-  const firebase={apps:configured?[{}]:[],firestore,auth:()=>auth};
+  const firebase={apps:[],initializeApp:()=>({}),credential:{cert:()=>({})},firestore,auth:()=>auth};
   const express=()=>app;express.json=()=>()=>{};
   const multer=()=>({single:()=>()=>{}});multer.memoryStorage=()=>({});
   const module={exports:{}};
-  vm.runInNewContext(source,{require:n=>({'dotenv':{config(){}},express,'firebase-admin':firebase,multer,'node:crypto':{randomUUID:()=> 'uuid'}}[n]),module,process:{env:{NODE_ENV:'test',FIREBASE_API_KEY:'test-key'}},console,URL,Date,Buffer,AbortSignal,fetch:async()=>{throw Error('Live network prohibited');}});
+  vm.runInNewContext(source,{require:n=>({'dotenv':{config(){}},express,'firebase-admin':firebase,'./firebase-config':{resolveFirebaseConfig:()=>{if(!configured)throw Error('missing config');return {credentials:{},projectId:'test',apiKey:'test-key'};}},multer,'node:crypto':{randomUUID:()=> 'uuid'}}[n]),module,process:{env:{NODE_ENV:'test',FIREBASE_API_KEY:'test-key'}},console,URL,Date,Buffer,AbortSignal,fetch:async()=>{throw Error('Live network prohibited');}});
   async function send(method,path,{token,body={},params={}}={}){
     const req={get:k=>k==='authorization'&&token?'Bearer '+token:undefined,body,params,query:{}};
     const res={statusCode:200,status(n){this.statusCode=n;return this;},json(v){this.data=v;return this;}};
@@ -41,3 +41,4 @@ test('booking price and identity come from server only',async()=>{const h=harnes
 test('invalid booking dates do not write',async()=>{const h=harness();const r=await h.send('post','/api/bookings',{token:'user',body:{packageId:'pkg',FromDate:'2099-02-30',ToDate:'2099-03-01'}});assert.equal(r.statusCode,400);assert.equal(h.writes.length,0);});
 test('package creation requires administrator',async()=>{const h=harness();assert.equal((await h.send('post','/api/packages',{token:'user'})).statusCode,403);assert.equal(h.writes.length,0);});
 test('profile access cannot rely on a supplied email',async()=>{const h=harness();assert.equal((await h.send('get','/api/profile/:email',{token:'user',params:{email:'other@example.com'}})).statusCode,403);});
+
